@@ -7,9 +7,14 @@
 # for: Dependabot bumps the SHA and rewrites the trailing version comment, and the bump arrives as a pull
 # request that runs the full graph before anyone merges it.
 #
-# One entry per directory that contains a workflow or a composite action. Dependabot's `github-actions`
-# ecosystem scans `.github/workflows` for the `/` entry only; a composite action's `action.yml` is found
-# only when its own directory is listed.
+# `directories` lists every directory that contains a workflow or a composite action. Dependabot's
+# `github-actions` ecosystem scans `.github/workflows` for `/` only; a composite action's `action.yml` is
+# found only when its own directory is listed. One entry with all directories lets the group span them.
+#
+# Minor and patch updates of each ecosystem share one weekly pull request. Major updates get their own
+# pull request each, except for packages whose majors must match, which share a group. Dependabot puts a
+# dependency into the first group it matches, so those groups come before the catch-all. `cooldown`
+# holds back versions published less than two days ago; security updates bypass it.
 #
 # The `npm` ecosystem covers the pnpm workspace: Dependabot reads `pnpm-workspace.yaml` and updates
 # `pnpm-lock.yaml` from the root entry alone. A `typescript` bump can change tier-3 snapshot text; see
@@ -17,21 +22,38 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
+      - /.github/actions/docker
     schedule:
-      interval: monthly
-
-  - package-ecosystem: github-actions
-    directory: /.github/actions/setup
-    schedule:
-      interval: monthly
-
-  - package-ecosystem: github-actions
-    directory: /.github/actions/docker
-    schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 2
+    groups:
+      artifact-actions-major:
+        update-types: [major]
+        patterns:
+          - actions/upload-artifact
+          - actions/download-artifact
+      github-actions:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
 
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 2
+    groups:
+      fs-extra-major:
+        update-types: [major]
+        patterns:
+          - fs-extra
+          - '@types/fs-extra'
+      npm:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
