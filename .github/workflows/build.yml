@@ -825,7 +825,7 @@ jobs:
 
       - name: Publish @goast/core to NPM
         id: publish-core
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: ${{ steps.tarballs.outputs.core }}
 
@@ -837,7 +837,7 @@ jobs:
 
       - name: Publish @goast/kotlin to NPM
         id: publish-kotlin
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: ${{ steps.tarballs.outputs.kotlin }}
 
@@ -849,7 +849,7 @@ jobs:
 
       - name: Publish @goast/typescript to NPM
         id: publish-typescript
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: ${{ steps.tarballs.outputs.typescript }}
 
@@ -861,7 +861,7 @@ jobs:
 
       - name: Publish @goast/csharp to NPM
         id: publish-csharp
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: ${{ steps.tarballs.outputs.csharp }}
 
@@ -873,7 +873,7 @@ jobs:
 
       - name: Publish @goast/go to NPM
         id: publish-go
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: ${{ steps.tarballs.outputs.go }}
 
