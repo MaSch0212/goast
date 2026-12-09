@@ -29,8 +29,11 @@ export type TypeScriptAngularServicesGeneratorConfig = TypeScriptGeneratorConfig
    *
    * With `functions-and-classes` and `functions`, the configuration class and the service classes are provided in
    * `root`, the provide function only provides a given configuration, and `utils/api-client.ts` contains the
-   * `ApiClient` type, branded so that the client of another generated API is rejected, an
-   * `inject{domainName}ApiClient` function that creates one in an injection context, and `createApiClient`.
+   * `{domainName}ApiClient` type, branded so that the client of another generated API is rejected, an
+   * `inject{domainName}ApiClient` function that creates one in an injection context, and `create{domainName}ApiClient`.
+   * The service classes then use the configuration provided in root, also when `provide{domainName}Api(config)` is
+   * called in the providers of a component or route: provide such configurations in the application's root injector.
+   * An endpoint function whose name is a reserved word gets a `_` suffix, e.g. `delete_`.
    * @default 'classes'
    */
   clientStyle: 'classes' | 'functions-and-classes' | 'functions';
@@ -283,7 +286,7 @@ export type TypeScriptAngularServiceGeneratorOutput = (
    * The endpoint functions of the service, keyed by the ID of their endpoint (`ApiEndpoint['id']`). Empty if
    * `clientStyle` is `classes`.
    */
-  operations: {
+  operations?: {
     /**
      * The export of the function for the endpoint with the given ID.
      */

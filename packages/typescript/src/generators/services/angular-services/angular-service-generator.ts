@@ -21,7 +21,7 @@ import {
 import { ts } from '../../../ast/index.ts';
 import type { TypeScriptExportOutput } from '../../../common-results.ts';
 import { TypeScriptFileBuilder } from '../../../file-builder.ts';
-import { getSourceDocLine } from '../../../utils.ts';
+import { getSourceDocLine, toTypeScriptIdentifier } from '../../../utils.ts';
 import { TypeScriptFileGenerator } from '../../file-generator.ts';
 import type { TypeScriptAngularServiceGeneratorContext, TypeScriptAngularServiceGeneratorOutput } from './models.ts';
 
@@ -54,7 +54,7 @@ export interface TypeScriptAngularServiceGenerator<TOutput extends Output = Outp
  *
  * If `clientStyle` is not `classes`, each endpoint is written as a function of its own to
  * `{outputDir}/{operationsDir}/{service}/{endpoint}.ts`, together with its exported `{Method}_Params` type. An endpoint
- * of several services is written once, under the first of them. With `functions-and-classes` the service class is
+ * of several services is written once, under the first of them in `ctx.data.services`. With `functions-and-classes` the service class is
  * kept as a deprecated wrapper that delegates to the functions; with `functions` no service class is written.
  *
  * The result contains the file path and class name of the service, the response models and the functions keyed by
@@ -113,7 +113,7 @@ export class DefaultTypeScriptAngularServiceGenerator
     for (const endpoint of ctx.service.endpoints) {
       if (this.getOperationOwnerService(ctx, endpoint).id !== ctx.service.id) continue;
       const filePath = this.getOperationFilePath(ctx, endpoint);
-      const name = this.getEndpointMethodName(ctx, endpoint);
+      const name = this.getOperationFunctionName(ctx, endpoint);
       TypeScriptFileBuilder.generate({
         logName: `operation ${name}`,
         filePath,
@@ -137,7 +137,7 @@ export class DefaultTypeScriptAngularServiceGenerator
   }
 
   protected getOperationFunction(ctx: Context, endpoint: ApiEndpoint): ts.Function<Builder> {
-    return ts.function<Builder>(this.getEndpointMethodName(ctx, endpoint), {
+    return ts.function<Builder>(this.getOperationFunctionName(ctx, endpoint), {
       export: true,
       doc: this.getEndpointDoc(ctx, endpoint),
       parameters: [
@@ -361,7 +361,7 @@ export class DefaultTypeScriptAngularServiceGenerator
 
   protected getEndpointWrapperMethod(ctx: Context, endpoint: ApiEndpoint): ts.Method<Builder> {
     const fn = ts.reference<Builder>(
-      this.getEndpointMethodName(ctx, endpoint),
+      this.getOperationFunctionName(ctx, endpoint),
       this.getOperationFilePath(ctx, endpoint),
     );
     return ts.method<Builder>(this.getEndpointMethodName(ctx, endpoint), {
@@ -552,6 +552,13 @@ export class DefaultTypeScriptAngularServiceGenerator
     return toCasing(this.getEndpointMethodName(ctx, endpoint) + '_Path', ctx.config.constantNameCasing);
   }
 
+  /**
+   * Gets the name of the function of an endpoint. Unlike a method name, it must not be a reserved word.
+   */
+  protected getOperationFunctionName(ctx: Context, endpoint: ApiEndpoint): string {
+    return toTypeScriptIdentifier(this.getEndpointMethodName(ctx, endpoint));
+  }
+
   protected getEndpointMethodName(ctx: Context, endpoint: ApiEndpoint): string {
     return toCasing(endpoint.name, ctx.config.functionNameCasing);
   }
@@ -566,7 +573,7 @@ export class DefaultTypeScriptAngularServiceGenerator
 
   /**
    * Gets the service whose directory holds the function of an endpoint. An endpoint with several tags belongs to
-   * several services, but its function is generated only once, for the first of them.
+   * several services, but its function is generated only once, for the first of them in `ctx.data.services`.
    */
   protected getOperationOwnerService(ctx: Context, endpoint: ApiEndpoint): ApiService {
     return ctx.data.services.find((s) => s.endpoints.some((e) => e.id === endpoint.id)) ?? ctx.service;

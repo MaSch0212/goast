@@ -9,7 +9,11 @@ import { type ApiEndpoint, Factory, OpenApiGenerator } from '@goast/core';
 import { TypeScriptModelsGenerator } from '../../models/models-generator.ts';
 import { DefaultTypeScriptAngularServiceGenerator } from './angular-service-generator.ts';
 import { TypeScriptAngularServicesGenerator } from './angular-services-generator.ts';
-import type { TypeScriptAngularServiceGeneratorContext, TypeScriptAngularServicesGeneratorConfig } from './models.ts';
+import type {
+  TypeScriptAngularServiceGeneratorContext,
+  TypeScriptAngularServiceGeneratorOutput,
+  TypeScriptAngularServicesGeneratorConfig,
+} from './models.ts';
 
 const spec = `
 openapi: 3.0.0
@@ -54,6 +58,14 @@ paths:
       tags: [Pets, Status]
       responses:
         '204': { description: Ok. }
+  /pets/{id}/notes:
+    delete:
+      operationId: delete
+      tags: [Pets]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted. }
   /health:
     get:
       operationId: getHealth
@@ -195,10 +207,31 @@ describe('clientStyle', () => {
     it('generates an inject helper that reads rootUrl on every access and references no operation', async () => {
       const read = await generate({ clientStyle: 'functions-and-classes', domainName: 'PetStore' });
       const file = read('utils', 'api-client.ts')!;
-      expect(file).toContain('export type ApiClient = {');
-      expect(file).toContain('export function injectPetStoreApiClient(): ApiClient');
-      expect(file).toContain('return createApiClient(inject(HttpClient), () => config.rootUrl);');
+      expect(file).toContain('export type PetStoreApiClient = {');
+      expect(file).toContain('export function injectPetStoreApiClient(): PetStoreApiClient');
+      expect(file).toContain('return createPetStoreApiClient(inject(HttpClient), () => config.rootUrl);');
       expect(file).not.toMatch(/getPet|listPets|getHealth|Service/);
+    });
+
+    it('escapes operation function names that are reserved words', async () => {
+      const read = await generate({ clientStyle: 'functions-and-classes' });
+      expect(read('operations', 'pets', 'delete.ts')).toContain('export function delete_(client: ApiClient');
+      const service = read('services', 'pets.service.ts')!;
+      expect(service).toContain("import { delete_ } from '../operations/pets/delete';");
+      expect(service).toContain('public delete(params: DeleteParams');
+      expect(service).toContain('return delete_(createApiClient(this.http, () => this.rootUrl), params, context);');
+      expect(read('services.ts')).toContain("export { delete_ } from './operations/pets/delete';");
+    });
+
+    it('tolerates a service generator that returns no operations', async () => {
+      class LegacyGenerator extends DefaultTypeScriptAngularServiceGenerator {
+        public override generate(ctx: TypeScriptAngularServiceGeneratorContext) {
+          const { operations: _, ...rest } = super.generate(ctx) as TypeScriptAngularServiceGeneratorOutput;
+          return rest;
+        }
+      }
+      const read = await generate({}, new LegacyGenerator());
+      expect(read('services.ts')).toContain("export { PetsService } from './services/pets.service';");
     });
 
     it('brands the api client so that clients of other generated APIs are rejected', async () => {

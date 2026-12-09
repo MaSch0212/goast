@@ -303,7 +303,7 @@ export class DefaultTypeScriptEasyNetworkStubGenerator
 
   /**
    * Gets the service whose directory holds the stub functions of an endpoint. An endpoint with several tags belongs to
-   * several services, but its functions are generated only once, for the first of them.
+   * several services, but its functions are generated only once, for the first of them in `ctx.data.services`.
    */
   protected getOperationOwnerService(ctx: Context, endpoint: ApiEndpoint): ApiService {
     return ctx.data.services.find((x) => x.endpoints.some((e) => e.id === endpoint.id)) ?? ctx.service;

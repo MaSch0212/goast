@@ -137,7 +137,7 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
         appendValueGroup([
           ...this.getStubClassOutputs(ctx).map(([, x]) => ts.export(x.component, x.filePath)),
           ...Object.values(ctx.output.typescript.stubs)
-            .flatMap((x) => Object.values(x.operations).flat())
+            .flatMap((x) => Object.values(x.operations ?? {}).flat())
             .map((x) => ts.export(x.component, x.filePath)),
           hasClasses
             ? ts.export(

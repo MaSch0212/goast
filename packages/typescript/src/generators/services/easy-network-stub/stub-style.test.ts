@@ -4,11 +4,16 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { OpenApiGenerator } from '@goast/core';
+import { Factory, OpenApiGenerator } from '@goast/core';
 
 import { TypeScriptModelsGenerator } from '../../models/models-generator.ts';
 import { TypeScriptEasyNetworkStubsGenerator } from './easy-network-stubs-generator.ts';
-import type { TypeScriptEasyNetworkStubsGeneratorConfig } from './models.ts';
+import { DefaultTypeScriptEasyNetworkStubGenerator } from './easy-network-stub-generator.ts';
+import type {
+  TypeScriptEasyNetworkStubGeneratorContext,
+  TypeScriptEasyNetworkStubGeneratorOutput,
+  TypeScriptEasyNetworkStubsGeneratorConfig,
+} from './models.ts';
 
 const spec = `
 openapi: 3.0.0
@@ -226,6 +231,23 @@ describe('stubStyle', () => {
       expect(health.getHealthRequests(wrapper)).toHaveLength(1);
       expect(fake.handlers).toHaveLength(2);
     });
+  });
+
+  it('tolerates a stub generator that returns no operations', async () => {
+    class LegacyGenerator extends DefaultTypeScriptEasyNetworkStubGenerator {
+      public override generate(ctx: TypeScriptEasyNetworkStubGeneratorContext) {
+        const { operations: _, ...rest } = super.generate(ctx) as TypeScriptEasyNetworkStubGeneratorOutput;
+        return rest;
+      }
+    }
+    const outputDir = mkdtempSync(join(workDir, 'out-'));
+    await new OpenApiGenerator({ outputDir })
+      .useType(TypeScriptModelsGenerator, {} as never)
+      .useValue(new TypeScriptEasyNetworkStubsGenerator(Factory.fromValue(new LegacyGenerator())), {} as never)
+      .parseAndGenerate(specFile);
+    expect(readFileSync(join(outputDir, 'stubs.ts'), 'utf8')).toContain(
+      "export { PetsStubs } from './stubs/pets.stubs';",
+    );
   });
 
   describe("'functions'", () => {

@@ -66,13 +66,17 @@ export function getReferenceFactories(options: TypeScriptAngularServicesGenerato
     ),
 
     // api-client.ts - generated in angular-services-generator.ts
-    apiClient: ts.reference.factory('ApiClient', join(utilsDirPath, 'api-client.ts'), { importType: 'type-import' }),
+    apiClient: ts.reference.factory(
+      toCasing(`${options.domainName ?? ''}ApiClient`, options.typeNameCasing),
+      join(utilsDirPath, 'api-client.ts'),
+      { importType: 'type-import' },
+    ),
     injectApiClient: ts.reference.factory(
       toCasing(`inject_${options.domainName ?? ''}_ApiClient`, options.functionNameCasing),
       join(utilsDirPath, 'api-client.ts'),
     ),
     createApiClient: ts.reference.factory(
-      toCasing('create_ApiClient', options.functionNameCasing),
+      toCasing(`create_${options.domainName ?? ''}_ApiClient`, options.functionNameCasing),
       join(utilsDirPath, 'api-client.ts'),
     ),
   };

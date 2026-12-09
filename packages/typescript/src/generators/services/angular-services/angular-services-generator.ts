@@ -389,7 +389,7 @@ export class TypeScriptAngularServicesGenerator extends OpenApiServicesGeneratio
         : null,
       ...this.getServiceClassOutputs(ctx).map((x) => ts.export(x.component, x.filePath)),
       ...Object.values(ctx.output.typescript.services)
-        .flatMap((x) => Object.values(x.operations))
+        .flatMap((x) => Object.values(x.operations ?? {}))
         .map((x) => ts.export(x.component, x.filePath)),
     ]);
   }

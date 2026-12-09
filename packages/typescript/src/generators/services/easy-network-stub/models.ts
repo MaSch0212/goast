@@ -171,7 +171,7 @@ export type TypeScriptEasyNetworkStubGeneratorOutput = (
    * The exported stub functions, keyed by the ID of their endpoint (`ApiEndpoint['id']`). Empty if `stubStyle` is
    * `classes`.
    */
-  operations: {
+  operations?: {
     /**
      * The exports of the stub functions of the endpoint with the given ID.
      */
