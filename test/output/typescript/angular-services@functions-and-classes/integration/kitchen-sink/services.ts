@@ -1,0 +1,21 @@
+export { uploadBlob } from './operations/blobs/upload-blob';
+export { allLocations } from './operations/params/all-locations';
+export { getEncoded } from './operations/params/get-encoded';
+export { pathStyleSimple } from './operations/params/path-style-simple';
+export { styleMatrix } from './operations/params/style-matrix';
+export { addPetNote } from './operations/pets/add-pet-note';
+export { createPet } from './operations/pets/create-pet';
+export { deletePet } from './operations/pets/delete-pet';
+export { getPet } from './operations/pets/get-pet';
+export { updatePet } from './operations/pets/update-pet';
+export { uploadPetPhoto } from './operations/pets/upload-pet-photo';
+export { getWidget } from './operations/widgets/get-widget';
+export { BlobsService } from './services/blobs.service';
+export { ParamsService } from './services/params.service';
+export { PetsService } from './services/pets.service';
+export { WidgetsService } from './services/widgets.service';
+export { createApiClient, injectApiClient } from './utils/api-client';
+export { ApiConfiguration } from './utils/api-configuration';
+export { provideApi } from './utils/provide';
+
+export type { ApiClient } from './utils/api-client';

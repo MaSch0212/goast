@@ -609,6 +609,7 @@
         __source__: 'tag:Pets',
         component: 'PetsService',
         filePath: '<output>/services/pets.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'GetPetApiResponse',
@@ -640,6 +641,7 @@
         __source__: 'tag:Widgets',
         component: 'WidgetsService',
         filePath: '<output>/services/widgets.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-7': {
             component: 'GetWidgetApiResponse',
@@ -651,6 +653,7 @@
         __source__: 'tag:Blobs',
         component: 'BlobsService',
         filePath: '<output>/services/blobs.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-8': {
             component: 'UploadBlobApiResponse',
@@ -662,6 +665,7 @@
         __source__: 'tag:Params',
         component: 'ParamsService',
         filePath: '<output>/services/params.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-10': {
             component: 'StyleMatrixApiResponse',

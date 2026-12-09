@@ -122,6 +122,7 @@
         __source__: 'tag:Styles',
         component: 'StylesService',
         filePath: '<output>/services/styles.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'FormArrayApiResponse',

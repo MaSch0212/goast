@@ -179,6 +179,7 @@
         __source__: 'tag:Multipart',
         component: 'MultipartService',
         filePath: '<output>/services/multipart.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'SingleFileApiResponse',

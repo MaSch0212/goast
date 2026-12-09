@@ -5,6 +5,8 @@ import {
   type ApiEndpoint,
   type ApiResponse,
   type ApiSchema,
+  type ApiService,
+  type AppendValue,
   type AppendValueGroup,
   appendValueGroup,
   type BasicAppendValue,
@@ -50,8 +52,13 @@ export interface TypeScriptAngularServiceGenerator<TOutput extends Output = Outp
  * `{outputDir}/{servicesDir}`, one file per service, together with a `{Method}_Params` type for each endpoint that has
  * parameters or a request body.
  *
- * The result contains the file path and class name of the service, and the response models keyed by endpoint ID. The
- * services generator publishes it as `typescript.services[serviceId]`.
+ * If `clientStyle` is not `classes`, each endpoint is written as a function of its own to
+ * `{outputDir}/{operationsDir}/{service}/{endpoint}.ts`, together with its exported `{Method}_Params` type. An endpoint
+ * of several services is written once, under the first of them. With `functions-and-classes` the service class is
+ * kept as a deprecated wrapper that delegates to the functions; with `functions` no service class is written.
+ *
+ * The result contains the file path and class name of the service, the response models and the functions keyed by
+ * endpoint ID. The services generator publishes it as `typescript.services[serviceId]`.
  */
 export class DefaultTypeScriptAngularServiceGenerator
   extends TypeScriptFileGenerator<Context, Output>
@@ -64,6 +71,10 @@ export class DefaultTypeScriptAngularServiceGenerator
    */
   public generate(ctx: Context): MaybePromise<Output> {
     const responseModels = this.generateResponseModels(ctx);
+    const operations = ctx.config.clientStyle === 'classes' ? {} : this.generateOperations(ctx);
+    if (ctx.config.clientStyle === 'functions') {
+      return { responseModels, operations };
+    }
 
     const filePath = this.getServiceFilePath(ctx);
     const name = this.getServiceClassName(ctx);
@@ -73,11 +84,9 @@ export class DefaultTypeScriptAngularServiceGenerator
       filePath,
       options: ctx.config,
       generator: (b) => {
-        ctx.service.endpoints.forEach((endpoint) => {
-          console.log(
-            `  ${getSourceDisplayName(ctx.data, endpoint)} [${toCasing(endpoint.name, ctx.config.functionNameCasing)}]`,
-          );
-        });
+        if (ctx.config.clientStyle === 'classes') {
+          this.logEndpoints(ctx);
+        }
         b.append(this.getServiceFileContent(ctx));
       },
     });
@@ -86,7 +95,62 @@ export class DefaultTypeScriptAngularServiceGenerator
       filePath,
       component: name,
       responseModels,
+      operations,
     };
+  }
+
+  protected logEndpoints(ctx: Context): void {
+    ctx.service.endpoints.forEach((endpoint) => {
+      console.log(
+        `  ${getSourceDisplayName(ctx.data, endpoint)} [${toCasing(endpoint.name, ctx.config.functionNameCasing)}]`,
+      );
+    });
+  }
+
+  protected generateOperations(ctx: Context): Record<string, TypeScriptExportOutput> {
+    this.logEndpoints(ctx);
+    const result: Record<string, TypeScriptExportOutput> = {};
+    for (const endpoint of ctx.service.endpoints) {
+      if (this.getOperationOwnerService(ctx, endpoint).id !== ctx.service.id) continue;
+      const filePath = this.getOperationFilePath(ctx, endpoint);
+      const name = this.getEndpointMethodName(ctx, endpoint);
+      TypeScriptFileBuilder.generate({
+        logName: `operation ${name}`,
+        filePath,
+        options: ctx.config,
+        generator: (b) => b.append(this.getOperationFileContent(ctx, endpoint)),
+      });
+      result[endpoint.id] = { component: name, filePath };
+    }
+    return result;
+  }
+
+  protected getOperationFileContent(ctx: Context, endpoint: ApiEndpoint): AppendValueGroup<Builder> {
+    const code = appendValueGroup<Builder>([], '\n');
+    if (this.hasEndpointParams(ctx, endpoint)) {
+      const paramsType = this.getEndpointParamsType(ctx, endpoint);
+      paramsType.export = true;
+      code.values.push(paramsType);
+    }
+    code.values.push(this.getOperationFunction(ctx, endpoint));
+    return code;
+  }
+
+  protected getOperationFunction(ctx: Context, endpoint: ApiEndpoint): ts.Function<Builder> {
+    return ts.function<Builder>(this.getEndpointMethodName(ctx, endpoint), {
+      export: true,
+      doc: this.getEndpointDoc(ctx, endpoint),
+      parameters: [
+        ts.parameter('client', { type: ctx.refs.apiClient() }),
+        ...this.getEndpointParameters(ctx, endpoint),
+      ],
+      returnType: this.getEndpointReturnType(ctx, endpoint),
+      body: this.getEndpointRequestBody(ctx, endpoint, {
+        rootUrl: 'client.rootUrl',
+        path: ts.string<Builder>(endpoint.path),
+        http: 'client.http',
+      }),
+    });
   }
 
   // #region Response Model
@@ -202,9 +266,11 @@ export class DefaultTypeScriptAngularServiceGenerator
 
   protected getServiceFileContent(ctx: Context): AppendValueGroup<Builder> {
     const code = appendValueGroup<Builder>([], '\n');
-    for (const endpoint of ctx.service.endpoints) {
-      if (endpoint.parameters.length > 0 || endpoint.requestBody !== undefined) {
-        code.values.push(this.getEndpointParamsType(ctx, endpoint));
+    if (ctx.config.clientStyle === 'classes') {
+      for (const endpoint of ctx.service.endpoints) {
+        if (endpoint.parameters.length > 0 || endpoint.requestBody !== undefined) {
+          code.values.push(this.getEndpointParamsType(ctx, endpoint));
+        }
       }
     }
     code.values.push(this.getClass(ctx));
@@ -246,122 +312,191 @@ export class DefaultTypeScriptAngularServiceGenerator
   }
 
   protected getClass(ctx: Context): ts.Class<Builder> {
+    const isWrapper = ctx.config.clientStyle !== 'classes';
     return ts.class<Builder>(this.getServiceClassName(ctx), {
       doc: ts.doc({
         description: ctx.service.description,
         tags: [
-          ctx.service.endpoints.length === 0 || ctx.service.endpoints.some((x) => !x.deprecated)
-            ? null
-            : ts.docTag('deprecated'),
+          isWrapper
+            ? ts.docTag('deprecated', this.getWrapperDeprecationText(ctx))
+            : ctx.service.endpoints.length === 0 || ctx.service.endpoints.some((x) => !x.deprecated)
+              ? null
+              : ts.docTag('deprecated'),
         ],
       }),
       decorators: [
         ts.decorator(
           ts.refs.angular.injectable(),
-          ctx.config.provideKind === 'root' ? [ts.toNode({ providedIn: 'root' })] : [],
+          ctx.config.provideKind === 'root' || isWrapper ? [ts.toNode({ providedIn: 'root' })] : [],
         ),
       ],
       export: true,
       extends: ctx.refs.apiBaseService(),
       members: [
+        ...(isWrapper
+          ? []
+          : ctx.service.endpoints.map((e) =>
+              ts.property(this.getEndpointPathPropertyName(ctx, e), {
+                accessModifier: 'private',
+                static: true,
+                readonly: true,
+                value: ts.string(e.path),
+              }),
+            )),
         ...ctx.service.endpoints.map((e) =>
-          ts.property(this.getEndpointPathPropertyName(ctx, e), {
-            accessModifier: 'private',
-            static: true,
-            readonly: true,
-            value: ts.string(e.path),
-          }),
+          isWrapper ? this.getEndpointWrapperMethod(ctx, e) : this.getEndpointMethod(ctx, e),
         ),
-        ...ctx.service.endpoints.map((e) => this.getEndpointMethod(ctx, e)),
       ],
     });
   }
 
-  protected getEndpointMethod(ctx: Context, endpoint: ApiEndpoint): ts.Method<Builder> {
-    const hasParams = this.hasEndpointParams(ctx, endpoint);
-    const paramsOptional = !endpoint.parameters.some((p) => p.required) && !endpoint.requestBody?.required;
-    const responseModelType = ts.reference(
-      this.getResponseModelName(ctx, endpoint),
-      this.getResponseModelFilePath(ctx),
-      {
-        importType: 'type-import',
-      },
+  protected getWrapperDeprecationText(ctx: Context): string {
+    const example = ctx.service.endpoints[0];
+    return (
+      'Use the endpoint functions instead' +
+      (example ? ` (e.g. \`${this.getEndpointMethodName(ctx, example)}\`)` : '') +
+      ` with \`${ctx.refs.injectApiClient.refName}()\`.`
     );
-    const returnType = ctx.refs.abortablePromise([responseModelType]);
-    const accept = this.getEndpointSuccessResponseType(ctx, endpoint);
-    const responseType = this.contentTypeToResponseType(accept);
+  }
+
+  protected getEndpointWrapperMethod(ctx: Context, endpoint: ApiEndpoint): ts.Method<Builder> {
+    const fn = ts.reference<Builder>(
+      this.getEndpointMethodName(ctx, endpoint),
+      this.getOperationFilePath(ctx, endpoint),
+    );
     return ts.method<Builder>(this.getEndpointMethodName(ctx, endpoint), {
       accessModifier: 'public',
-      parameters: [
-        hasParams
-          ? ts.parameter('params', {
-              optional: paramsOptional,
-              type: ts.reference(this.getEndpointParamsTypeName(ctx, endpoint)),
-            })
-          : null,
-        ts.parameter('context', { optional: true, type: ts.refs.angular.httpContext() }),
-      ],
-      doc: ts.doc({
-        description: this.getDocDescription(ctx, endpoint),
-        tags: [endpoint.deprecated ? ts.docTag('deprecated') : null],
-      }),
-      returnType,
-      body: appendValueGroup(
-        [
-          s`const rb = new ${ctx.refs.requestBuilder()}(this.rootUrl, ${this.getServiceClassName(
-            ctx,
-          )}.${this.getEndpointPathPropertyName(ctx, endpoint)}, '${endpoint.method}');`,
-          hasParams
-            ? (b) =>
-                b.appendIf(paramsOptional, 'if (params) ').parenthesizeIf(
-                  paramsOptional,
-                  '{}',
-                  appendValueGroup(
-                    [
-                      ...endpoint.parameters
-                        .filter((p) => p.target === 'path' || p.target === 'query' || p.target === 'header')
-                        .map((p) => {
-                          const options = ts.object({
-                            members: [
-                              p.style !== undefined ? ts.property('style', { value: ts.string(p.style) }) : null,
-                              p.explode !== undefined ? ts.property('explode', { value: ts.toNode(p.explode) }) : null,
-                            ],
-                          });
-                          return s<Builder>`rb.${p.target}(${ts.string(p.name)}, params.${toCasing(
-                            p.name,
-                            ctx.config.propertyNameCasing,
-                          )}, ${options});`;
-                        }),
-                      endpoint.requestBody
-                        ? s`rb.body(params.body, ${ts.string(this.getEndpointRequestContentType(ctx, endpoint))});`
-                        : null,
-                    ],
-                    '\n',
-                  ),
-                  { multiline: true },
-                )
-            : null,
-          '',
-          s`return ${ctx.refs.waitForResponse([responseModelType])}(${s.indent`
-              this.http.request(rb.build({${s.indent`
-                responseType: ${ts.string(responseType)},
-                accept: ${ts.string(accept)},
-                context,`}
-              })),
-              {${s.indent`
-                errorResponseTypes: ${ts.object({
-                  members: Object.entries(this.getEndpointStatusCodes(ctx, endpoint))
-                    .filter(([key]) => !key.startsWith('2'))
-                    .map(([key, value]) => {
-                      return ts.property(key, { value: ts.string(value.parser) });
-                    }),
-                })}`}
-              }`}
-            )`,
-        ],
-        '\n',
-      ),
+      parameters: this.getEndpointParameters(ctx, endpoint, this.getOperationFilePath(ctx, endpoint)),
+      doc: this.getEndpointDoc(ctx, endpoint),
+      returnType: this.getEndpointReturnType(ctx, endpoint),
+      body: s<Builder>`return ${fn}(${ctx.refs.createApiClient()}(this.http, () => this.rootUrl), ${
+        this.hasEndpointParams(ctx, endpoint) ? 'params, ' : ''
+      }context);`,
     });
+  }
+
+  protected getEndpointMethod(ctx: Context, endpoint: ApiEndpoint): ts.Method<Builder> {
+    return ts.method<Builder>(this.getEndpointMethodName(ctx, endpoint), {
+      accessModifier: 'public',
+      parameters: this.getEndpointParameters(ctx, endpoint),
+      doc: this.getEndpointDoc(ctx, endpoint),
+      returnType: this.getEndpointReturnType(ctx, endpoint),
+      body: this.getEndpointRequestBody(ctx, endpoint, {
+        rootUrl: 'this.rootUrl',
+        path: `${this.getServiceClassName(ctx)}.${this.getEndpointPathPropertyName(ctx, endpoint)}`,
+        http: 'this.http',
+      }),
+    });
+  }
+
+  /**
+   * @param paramsTypeFilePath The file to import the params type from, or nullish if it is declared in the same file.
+   */
+  protected getEndpointParameters(
+    ctx: Context,
+    endpoint: ApiEndpoint,
+    paramsTypeFilePath?: Nullable<string>,
+  ): ts.Parameter<Builder>[] {
+    const paramsOptional = !endpoint.parameters.some((p) => p.required) && !endpoint.requestBody?.required;
+    return [
+      ...(this.hasEndpointParams(ctx, endpoint)
+        ? [
+            ts.parameter<Builder>('params', {
+              optional: paramsOptional,
+              type: ts.reference(this.getEndpointParamsTypeName(ctx, endpoint), paramsTypeFilePath, {
+                importType: 'type-import',
+              }),
+            }),
+          ]
+        : []),
+      ts.parameter<Builder>('context', { optional: true, type: ts.refs.angular.httpContext() }),
+    ];
+  }
+
+  protected getEndpointDoc(ctx: Context, endpoint: ApiEndpoint): ts.Doc<Builder> {
+    return ts.doc({
+      description: this.getDocDescription(ctx, endpoint),
+      tags: [endpoint.deprecated ? ts.docTag('deprecated') : null],
+    });
+  }
+
+  protected getEndpointResponseModelType(ctx: Context, endpoint: ApiEndpoint): ts.Reference<Builder> {
+    return ts.reference(this.getResponseModelName(ctx, endpoint), this.getResponseModelFilePath(ctx), {
+      importType: 'type-import',
+    });
+  }
+
+  protected getEndpointReturnType(ctx: Context, endpoint: ApiEndpoint): ts.Type<Builder> {
+    return ctx.refs.abortablePromise([this.getEndpointResponseModelType(ctx, endpoint)]);
+  }
+
+  /**
+   * Builds the statements that send the request of an endpoint and return its response.
+   * @param target The expressions for the root URL, the endpoint path and the `HttpClient`.
+   */
+  protected getEndpointRequestBody(
+    ctx: Context,
+    endpoint: ApiEndpoint,
+    target: { rootUrl: string; path: AppendValue<Builder>; http: string },
+  ): AppendValueGroup<Builder> {
+    const hasParams = this.hasEndpointParams(ctx, endpoint);
+    const paramsOptional = !endpoint.parameters.some((p) => p.required) && !endpoint.requestBody?.required;
+    const responseModelType = this.getEndpointResponseModelType(ctx, endpoint);
+    const accept = this.getEndpointSuccessResponseType(ctx, endpoint);
+    const responseType = this.contentTypeToResponseType(accept);
+    return appendValueGroup(
+      [
+        s`const rb = new ${ctx.refs.requestBuilder()}(${target.rootUrl}, ${target.path}, '${endpoint.method}');`,
+        hasParams
+          ? (b) =>
+              b.appendIf(paramsOptional, 'if (params) ').parenthesizeIf(
+                paramsOptional,
+                '{}',
+                appendValueGroup(
+                  [
+                    ...endpoint.parameters
+                      .filter((p) => p.target === 'path' || p.target === 'query' || p.target === 'header')
+                      .map((p) => {
+                        const options = ts.object({
+                          members: [
+                            p.style !== undefined ? ts.property('style', { value: ts.string(p.style) }) : null,
+                            p.explode !== undefined ? ts.property('explode', { value: ts.toNode(p.explode) }) : null,
+                          ],
+                        });
+                        return s<Builder>`rb.${p.target}(${ts.string(p.name)}, params.${toCasing(
+                          p.name,
+                          ctx.config.propertyNameCasing,
+                        )}, ${options});`;
+                      }),
+                    endpoint.requestBody
+                      ? s`rb.body(params.body, ${ts.string(this.getEndpointRequestContentType(ctx, endpoint))});`
+                      : null,
+                  ],
+                  '\n',
+                ),
+                { multiline: true },
+              )
+          : null,
+        '',
+        s`return ${ctx.refs.waitForResponse([responseModelType])}(${s.indent`
+            ${target.http}.request(rb.build({${s.indent`
+              responseType: ${ts.string(responseType)},
+              accept: ${ts.string(accept)},
+              context,`}
+            })),
+            {${s.indent`
+              errorResponseTypes: ${ts.object({
+                members: Object.entries(this.getEndpointStatusCodes(ctx, endpoint))
+                  .filter(([key]) => !key.startsWith('2'))
+                  .map(([key, value]) => {
+                    return ts.property(key, { value: ts.string(value.parser) });
+                  }),
+              })}`}
+            }`}
+          )`,
+      ],
+      '\n',
+    );
   }
 
   protected getDocDescription<T>(
@@ -426,6 +561,23 @@ export class DefaultTypeScriptAngularServiceGenerator
       ctx.config.outputDir,
       ctx.config.servicesDir,
       `${toCasing(ctx.service.name, ctx.config.serviceFileNameCasing ?? ctx.config.fileNameCasing)}.ts`,
+    );
+  }
+
+  /**
+   * Gets the service whose directory holds the function of an endpoint. An endpoint with several tags belongs to
+   * several services, but its function is generated only once, for the first of them.
+   */
+  protected getOperationOwnerService(ctx: Context, endpoint: ApiEndpoint): ApiService {
+    return ctx.data.services.find((s) => s.endpoints.some((e) => e.id === endpoint.id)) ?? ctx.service;
+  }
+
+  protected getOperationFilePath(ctx: Context, endpoint: ApiEndpoint): string {
+    return resolve(
+      ctx.config.outputDir,
+      ctx.config.operationsDir,
+      toCasing(this.getOperationOwnerService(ctx, endpoint).name, ctx.config.fileNameCasing),
+      `${toCasing(endpoint.name, ctx.config.fileNameCasing)}.ts`,
     );
   }
 

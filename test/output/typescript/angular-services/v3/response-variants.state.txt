@@ -394,6 +394,7 @@
         __source__: 'tag:Responses',
         component: 'ResponsesService',
         filePath: '<output>/services/responses.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'TwoSuccessCodesApiResponse',

@@ -139,6 +139,15 @@ export const profiles: Profile[] = [
     configure: (g) => g.useType(TypeScriptModelsGenerator, base).useType(TypeScriptAngularServicesGenerator, base),
   },
   {
+    name: 'angular-services@functions-and-classes',
+    language: 'typescript',
+    versions: 'all',
+    configure: (g) =>
+      g
+        .useType(TypeScriptModelsGenerator, base)
+        .useType(TypeScriptAngularServicesGenerator, { ...base, clientStyle: 'functions-and-classes' }),
+  },
+  {
     name: 'k6-clients',
     language: 'typescript',
     versions: 'all',

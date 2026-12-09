@@ -132,6 +132,7 @@
         __source__: 'tag:Parameters',
         component: 'ParametersService',
         filePath: '<output>/services/parameters.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'TwoPathParamsApiResponse',

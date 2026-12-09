@@ -241,6 +241,7 @@
         __source__: 'tag:Resources',
         component: 'ResourcesService',
         filePath: '<output>/services/resources.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'ListResourcesApiResponse',

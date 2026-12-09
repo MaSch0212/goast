@@ -42,6 +42,7 @@
         __source__: 'tag:Naming',
         component: 'NamingService',
         filePath: '<output>/services/naming.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'GetItemsApiResponse',

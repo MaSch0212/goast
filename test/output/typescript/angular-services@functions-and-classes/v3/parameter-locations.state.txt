@@ -1,0 +1,206 @@
+{
+  typescript: {
+    indexFiles: {
+      models: '<output>/models.ts',
+      responseModels: '<output>/responses.ts',
+      services: '<output>/services.ts'
+    },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//path/{id}/{sub}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//mixed/{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//mixed/{id}/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//mixed/{id}/get/parameters/2/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//mixed/{id}/get/parameters/3/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//described/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//described/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//described/get/parameters/2/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/components/schemas/ParamSchema',
+        additionalExports: [ { name: 'PARAM_SCHEMA_VALUES', type: 'export' } ],
+        component: 'ParamSchema',
+        filePath: '<output>/models/param-schema.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/param-schema.ts',
+            name: 'ParamSchema',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/components/schemas/ParamSchema',
+        additionalExports: [ { name: 'PARAM_SCHEMA_VALUES', type: 'export' } ],
+        component: 'ParamSchema',
+        filePath: '<output>/models/param-schema.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/param-schema.ts',
+            name: 'ParamSchema',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//empty-value/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//path/{id}/{sub}/get/parameters/1/schema',
+        component: 'number',
+        imports: []
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//reserved/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//query/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//query/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//query/get/parameters/2/schema',
+        component: 'number',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//query/get/parameters/3/schema',
+        component: 'boolean',
+        imports: []
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//header/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//header/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/parameter-locations.yml#/paths//cookie/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      }
+    },
+    services: {
+      'service-1': {
+        __source__: 'tag:Parameters',
+        component: 'ParametersService',
+        filePath: '<output>/services/parameters.service.ts',
+        operations: {
+          'endpoint-1': {
+            component: 'twoPathParams',
+            filePath: '<output>/operations/parameters/two-path-params.ts'
+          },
+          'endpoint-2': {
+            component: 'queryParams',
+            filePath: '<output>/operations/parameters/query-params.ts'
+          },
+          'endpoint-3': {
+            component: 'headerParams',
+            filePath: '<output>/operations/parameters/header-params.ts'
+          },
+          'endpoint-4': {
+            component: 'cookieParams',
+            filePath: '<output>/operations/parameters/cookie-params.ts'
+          },
+          'endpoint-5': {
+            component: 'mixedParams',
+            filePath: '<output>/operations/parameters/mixed-params.ts'
+          },
+          'endpoint-6': {
+            component: 'describedParams',
+            filePath: '<output>/operations/parameters/described-params.ts'
+          },
+          'endpoint-7': {
+            component: 'allowEmptyValueParam',
+            filePath: '<output>/operations/parameters/allow-empty-value-param.ts'
+          },
+          'endpoint-8': {
+            component: 'reservedCharParam',
+            filePath: '<output>/operations/parameters/reserved-char-param.ts'
+          }
+        },
+        responseModels: {
+          'endpoint-1': {
+            component: 'TwoPathParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-2': {
+            component: 'QueryParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-3': {
+            component: 'HeaderParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-4': {
+            component: 'CookieParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-5': {
+            component: 'MixedParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-6': {
+            component: 'DescribedParamsApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-7': {
+            component: 'AllowEmptyValueParamApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          },
+          'endpoint-8': {
+            component: 'ReservedCharParamApiResponse',
+            filePath: '<output>/models/responses/parameters-responses.model.ts'
+          }
+        }
+      }
+    }
+  }
+}

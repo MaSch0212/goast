@@ -11,6 +11,7 @@
         __source__: '<root>/test/specs/v3/tags-and-servers.yml#/tags/0',
         component: 'AlphaService',
         filePath: '<output>/services/alpha.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-2': {
             component: 'OneTagApiResponse',
@@ -30,6 +31,7 @@
         __source__: 'tag:service-2',
         component: 'Service2Service',
         filePath: '<output>/services/service-2.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'UntaggedApiResponse',
@@ -49,6 +51,7 @@
         __source__: 'tag:Beta',
         component: 'BetaService',
         filePath: '<output>/services/beta.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-3': {
             component: 'TwoTagsApiResponse',
@@ -60,6 +63,7 @@
         __source__: 'tag:Tag With Space',
         component: 'TagWithSpaceService',
         filePath: '<output>/services/tag-with-space.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-7': {
             component: 'TagWithSpaceApiResponse',
