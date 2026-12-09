@@ -389,7 +389,8 @@
       'service-1': {
         __source__: 'tag:Responses',
         component: 'ResponsesStubs',
-        filePath: '<output>/stubs/responses.stubs.ts'
+        filePath: '<output>/stubs/responses.stubs.ts',
+        operations: {}
       }
     }
   }

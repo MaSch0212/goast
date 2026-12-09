@@ -1,0 +1,223 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/path-edge-cases.yml#/paths//overlap/{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/path-edge-cases.yml#/paths//{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/path-edge-cases.yml#/paths//a/{p1}/b/{p2}/c/{p3}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/path-edge-cases.yml#/paths//a/{p1}/b/{p2}/c/{p3}/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/path-edge-cases.yml#/paths//a/{p1}/b/{p2}/c/{p3}/get/parameters/2/schema',
+        component: 'string',
+        imports: []
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Paths',
+        component: 'PathsStubs',
+        filePath: '<output>/stubs/paths.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubOverlapTemplated',
+              filePath: '<output>/stubs/paths/overlap-templated.stubs.ts'
+            },
+            {
+              component: 'overlapTemplatedRequests',
+              filePath: '<output>/stubs/paths/overlap-templated.stubs.ts'
+            },
+            {
+              component: 'clearOverlapTemplatedRequests',
+              filePath: '<output>/stubs/paths/overlap-templated.stubs.ts'
+            }
+          ],
+          'endpoint-10': [
+            {
+              component: 'stubParamOnlyPath',
+              filePath: '<output>/stubs/paths/param-only-path.stubs.ts'
+            },
+            {
+              component: 'paramOnlyPathRequests',
+              filePath: '<output>/stubs/paths/param-only-path.stubs.ts'
+            },
+            {
+              component: 'clearParamOnlyPathRequests',
+              filePath: '<output>/stubs/paths/param-only-path.stubs.ts'
+            }
+          ],
+          'endpoint-11': [
+            {
+              component: 'stubThreeParams',
+              filePath: '<output>/stubs/paths/three-params.stubs.ts'
+            },
+            {
+              component: 'threeParamsRequests',
+              filePath: '<output>/stubs/paths/three-params.stubs.ts'
+            },
+            {
+              component: 'clearThreeParamsRequests',
+              filePath: '<output>/stubs/paths/three-params.stubs.ts'
+            }
+          ],
+          'endpoint-12': [
+            {
+              component: 'stubCaseVariety',
+              filePath: '<output>/stubs/paths/case-variety.stubs.ts'
+            },
+            {
+              component: 'caseVarietyRequests',
+              filePath: '<output>/stubs/paths/case-variety.stubs.ts'
+            },
+            {
+              component: 'clearCaseVarietyRequests',
+              filePath: '<output>/stubs/paths/case-variety.stubs.ts'
+            }
+          ],
+          'endpoint-13': [
+            {
+              component: 'stubVeryDeepPath',
+              filePath: '<output>/stubs/paths/very-deep-path.stubs.ts'
+            },
+            {
+              component: 'veryDeepPathRequests',
+              filePath: '<output>/stubs/paths/very-deep-path.stubs.ts'
+            },
+            {
+              component: 'clearVeryDeepPathRequests',
+              filePath: '<output>/stubs/paths/very-deep-path.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubOverlapLiteral',
+              filePath: '<output>/stubs/paths/overlap-literal.stubs.ts'
+            },
+            {
+              component: 'overlapLiteralRequests',
+              filePath: '<output>/stubs/paths/overlap-literal.stubs.ts'
+            },
+            {
+              component: 'clearOverlapLiteralRequests',
+              filePath: '<output>/stubs/paths/overlap-literal.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubWithDot',
+              filePath: '<output>/stubs/paths/with-dot.stubs.ts'
+            },
+            {
+              component: 'withDotRequests',
+              filePath: '<output>/stubs/paths/with-dot.stubs.ts'
+            },
+            {
+              component: 'clearWithDotRequests',
+              filePath: '<output>/stubs/paths/with-dot.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubWithDash',
+              filePath: '<output>/stubs/paths/with-dash.stubs.ts'
+            },
+            {
+              component: 'withDashRequests',
+              filePath: '<output>/stubs/paths/with-dash.stubs.ts'
+            },
+            {
+              component: 'clearWithDashRequests',
+              filePath: '<output>/stubs/paths/with-dash.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubWithUnderscore',
+              filePath: '<output>/stubs/paths/with-underscore.stubs.ts'
+            },
+            {
+              component: 'withUnderscoreRequests',
+              filePath: '<output>/stubs/paths/with-underscore.stubs.ts'
+            },
+            {
+              component: 'clearWithUnderscoreRequests',
+              filePath: '<output>/stubs/paths/with-underscore.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubWithTilde',
+              filePath: '<output>/stubs/paths/with-tilde.stubs.ts'
+            },
+            {
+              component: 'withTildeRequests',
+              filePath: '<output>/stubs/paths/with-tilde.stubs.ts'
+            },
+            {
+              component: 'clearWithTildeRequests',
+              filePath: '<output>/stubs/paths/with-tilde.stubs.ts'
+            }
+          ],
+          'endpoint-7': [
+            {
+              component: 'stubWithColon',
+              filePath: '<output>/stubs/paths/with-colon.stubs.ts'
+            },
+            {
+              component: 'withColonRequests',
+              filePath: '<output>/stubs/paths/with-colon.stubs.ts'
+            },
+            {
+              component: 'clearWithColonRequests',
+              filePath: '<output>/stubs/paths/with-colon.stubs.ts'
+            }
+          ],
+          'endpoint-8': [
+            {
+              component: 'stubWithAt',
+              filePath: '<output>/stubs/paths/with-at.stubs.ts'
+            },
+            {
+              component: 'withAtRequests',
+              filePath: '<output>/stubs/paths/with-at.stubs.ts'
+            },
+            {
+              component: 'clearWithAtRequests',
+              filePath: '<output>/stubs/paths/with-at.stubs.ts'
+            }
+          ],
+          'endpoint-9': [
+            {
+              component: 'stubTrailingSlash',
+              filePath: '<output>/stubs/paths/trailing-slash.stubs.ts'
+            },
+            {
+              component: 'trailingSlashRequests',
+              filePath: '<output>/stubs/paths/trailing-slash.stubs.ts'
+            },
+            {
+              component: 'clearTrailingSlashRequests',
+              filePath: '<output>/stubs/paths/trailing-slash.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

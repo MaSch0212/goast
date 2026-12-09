@@ -117,7 +117,8 @@
       'service-1': {
         __source__: 'tag:Styles',
         component: 'StylesStubs',
-        filePath: '<output>/stubs/styles.stubs.ts'
+        filePath: '<output>/stubs/styles.stubs.ts',
+        operations: {}
       }
     }
   }

@@ -1,0 +1,266 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-array/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-pipe-delimited/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-pipe-delimited/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-deep-object/get/parameters/0/schema',
+        component: '{\n  label?: string;\n  count?: number;\n}',
+        imports: []
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-deep-object/get/parameters/0/schema/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-deep-object/get/parameters/0/schema/properties/count',
+        component: 'number',
+        imports: []
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//simple-path/{values}/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//simple-path/{values}/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//label-path/{values}/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//label-path/{values}/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//matrix-path/{values}/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-array/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//matrix-path/{values}/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//simple-header/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//simple-header/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-array-no-explode/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-array-no-explode/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-object/get/parameters/0/schema',
+        component: '{\n  label?: string;\n  count?: number;\n}',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-object/get/parameters/0/schema/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-form-object/get/parameters/0/schema/properties/count',
+        component: 'number',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-space-delimited/get/parameters/0/schema',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/parameter-styles.yml#/paths//query-space-delimited/get/parameters/0/schema/items',
+        component: 'string',
+        imports: []
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Styles',
+        component: 'StylesStubs',
+        filePath: '<output>/stubs/styles.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubFormArray',
+              filePath: '<output>/stubs/styles/form-array.stubs.ts'
+            },
+            {
+              component: 'formArrayRequests',
+              filePath: '<output>/stubs/styles/form-array.stubs.ts'
+            },
+            {
+              component: 'clearFormArrayRequests',
+              filePath: '<output>/stubs/styles/form-array.stubs.ts'
+            }
+          ],
+          'endpoint-10': [
+            {
+              component: 'stubSimpleHeader',
+              filePath: '<output>/stubs/styles/simple-header.stubs.ts'
+            },
+            {
+              component: 'simpleHeaderRequests',
+              filePath: '<output>/stubs/styles/simple-header.stubs.ts'
+            },
+            {
+              component: 'clearSimpleHeaderRequests',
+              filePath: '<output>/stubs/styles/simple-header.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubFormArrayNoExplode',
+              filePath: '<output>/stubs/styles/form-array-no-explode.stubs.ts'
+            },
+            {
+              component: 'formArrayNoExplodeRequests',
+              filePath: '<output>/stubs/styles/form-array-no-explode.stubs.ts'
+            },
+            {
+              component: 'clearFormArrayNoExplodeRequests',
+              filePath: '<output>/stubs/styles/form-array-no-explode.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubFormObject',
+              filePath: '<output>/stubs/styles/form-object.stubs.ts'
+            },
+            {
+              component: 'formObjectRequests',
+              filePath: '<output>/stubs/styles/form-object.stubs.ts'
+            },
+            {
+              component: 'clearFormObjectRequests',
+              filePath: '<output>/stubs/styles/form-object.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubSpaceDelimited',
+              filePath: '<output>/stubs/styles/space-delimited.stubs.ts'
+            },
+            {
+              component: 'spaceDelimitedRequests',
+              filePath: '<output>/stubs/styles/space-delimited.stubs.ts'
+            },
+            {
+              component: 'clearSpaceDelimitedRequests',
+              filePath: '<output>/stubs/styles/space-delimited.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubPipeDelimited',
+              filePath: '<output>/stubs/styles/pipe-delimited.stubs.ts'
+            },
+            {
+              component: 'pipeDelimitedRequests',
+              filePath: '<output>/stubs/styles/pipe-delimited.stubs.ts'
+            },
+            {
+              component: 'clearPipeDelimitedRequests',
+              filePath: '<output>/stubs/styles/pipe-delimited.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubDeepObject',
+              filePath: '<output>/stubs/styles/deep-object.stubs.ts'
+            },
+            {
+              component: 'deepObjectRequests',
+              filePath: '<output>/stubs/styles/deep-object.stubs.ts'
+            },
+            {
+              component: 'clearDeepObjectRequests',
+              filePath: '<output>/stubs/styles/deep-object.stubs.ts'
+            }
+          ],
+          'endpoint-7': [
+            {
+              component: 'stubSimplePath',
+              filePath: '<output>/stubs/styles/simple-path.stubs.ts'
+            },
+            {
+              component: 'simplePathRequests',
+              filePath: '<output>/stubs/styles/simple-path.stubs.ts'
+            },
+            {
+              component: 'clearSimplePathRequests',
+              filePath: '<output>/stubs/styles/simple-path.stubs.ts'
+            }
+          ],
+          'endpoint-8': [
+            {
+              component: 'stubLabelPath',
+              filePath: '<output>/stubs/styles/label-path.stubs.ts'
+            },
+            {
+              component: 'labelPathRequests',
+              filePath: '<output>/stubs/styles/label-path.stubs.ts'
+            },
+            {
+              component: 'clearLabelPathRequests',
+              filePath: '<output>/stubs/styles/label-path.stubs.ts'
+            }
+          ],
+          'endpoint-9': [
+            {
+              component: 'stubMatrixPath',
+              filePath: '<output>/stubs/styles/matrix-path.stubs.ts'
+            },
+            {
+              component: 'matrixPathRequests',
+              filePath: '<output>/stubs/styles/matrix-path.stubs.ts'
+            },
+            {
+              component: 'clearMatrixPathRequests',
+              filePath: '<output>/stubs/styles/matrix-path.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,566 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error/properties/message',
+        component: 'string',
+        imports: []
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error/properties/code',
+        component: 'number',
+        imports: []
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/OtherThing',
+        additionalExports: [],
+        component: 'OtherThing',
+        filePath: '<output>/models/other-thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/other-thing.ts',
+            name: 'OtherThing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-24': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-25': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Error',
+        additionalExports: [],
+        component: 'Error',
+        filePath: '<output>/models/error.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/error.ts',
+            name: 'Error',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-26': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-27': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/paths//multi-content/get/responses/200/content/text/plain/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-28': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/paths//primitive/get/responses/200/content/application/json/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-29': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/paths//array/get/responses/200/content/application/json/schema',
+        component: '(Thing)[]',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing/properties/id',
+        component: 'string',
+        imports: []
+      },
+      'schema-30': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-31': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/OtherThing',
+        additionalExports: [],
+        component: 'OtherThing',
+        filePath: '<output>/models/other-thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/other-thing.ts',
+            name: 'OtherThing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/OtherThing',
+        additionalExports: [],
+        component: 'OtherThing',
+        filePath: '<output>/models/other-thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/other-thing.ts',
+            name: 'OtherThing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/OtherThing/properties/code',
+        component: 'number',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/OtherThing/properties/note',
+        component: 'string',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/response-variants.yml#/components/schemas/Thing',
+        additionalExports: [],
+        component: 'Thing',
+        filePath: '<output>/models/thing.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/thing.ts',
+            name: 'Thing',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Responses',
+        component: 'ResponsesStubs',
+        filePath: '<output>/stubs/responses.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubTwoSuccessCodes',
+              filePath: '<output>/stubs/responses/two-success-codes.stubs.ts'
+            },
+            {
+              component: 'twoSuccessCodesRequests',
+              filePath: '<output>/stubs/responses/two-success-codes.stubs.ts'
+            },
+            {
+              component: 'clearTwoSuccessCodesRequests',
+              filePath: '<output>/stubs/responses/two-success-codes.stubs.ts'
+            }
+          ],
+          'endpoint-10': [
+            {
+              component: 'stubPrimitiveResponse',
+              filePath: '<output>/stubs/responses/primitive-response.stubs.ts'
+            },
+            {
+              component: 'primitiveResponseRequests',
+              filePath: '<output>/stubs/responses/primitive-response.stubs.ts'
+            },
+            {
+              component: 'clearPrimitiveResponseRequests',
+              filePath: '<output>/stubs/responses/primitive-response.stubs.ts'
+            }
+          ],
+          'endpoint-11': [
+            {
+              component: 'stubArrayResponse',
+              filePath: '<output>/stubs/responses/array-response.stubs.ts'
+            },
+            {
+              component: 'arrayResponseRequests',
+              filePath: '<output>/stubs/responses/array-response.stubs.ts'
+            },
+            {
+              component: 'clearArrayResponseRequests',
+              filePath: '<output>/stubs/responses/array-response.stubs.ts'
+            }
+          ],
+          'endpoint-12': [
+            {
+              component: 'stubRefResponse',
+              filePath: '<output>/stubs/responses/ref-response.stubs.ts'
+            },
+            {
+              component: 'refResponseRequests',
+              filePath: '<output>/stubs/responses/ref-response.stubs.ts'
+            },
+            {
+              component: 'clearRefResponseRequests',
+              filePath: '<output>/stubs/responses/ref-response.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubSuccessAndDefault',
+              filePath: '<output>/stubs/responses/success-and-default.stubs.ts'
+            },
+            {
+              component: 'successAndDefaultRequests',
+              filePath: '<output>/stubs/responses/success-and-default.stubs.ts'
+            },
+            {
+              component: 'clearSuccessAndDefaultRequests',
+              filePath: '<output>/stubs/responses/success-and-default.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubOnlyDefault',
+              filePath: '<output>/stubs/responses/only-default.stubs.ts'
+            },
+            {
+              component: 'onlyDefaultRequests',
+              filePath: '<output>/stubs/responses/only-default.stubs.ts'
+            },
+            {
+              component: 'clearOnlyDefaultRequests',
+              filePath: '<output>/stubs/responses/only-default.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubNoContent',
+              filePath: '<output>/stubs/responses/no-content.stubs.ts'
+            },
+            {
+              component: 'noContentRequests',
+              filePath: '<output>/stubs/responses/no-content.stubs.ts'
+            },
+            {
+              component: 'clearNoContentRequests',
+              filePath: '<output>/stubs/responses/no-content.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubEmptyBody200',
+              filePath: '<output>/stubs/responses/empty-body-200.stubs.ts'
+            },
+            {
+              component: 'emptyBody200Requests',
+              filePath: '<output>/stubs/responses/empty-body-200.stubs.ts'
+            },
+            {
+              component: 'clearEmptyBody200Requests',
+              filePath: '<output>/stubs/responses/empty-body-200.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubRangeCodes',
+              filePath: '<output>/stubs/responses/range-codes.stubs.ts'
+            },
+            {
+              component: 'rangeCodesRequests',
+              filePath: '<output>/stubs/responses/range-codes.stubs.ts'
+            },
+            {
+              component: 'clearRangeCodesRequests',
+              filePath: '<output>/stubs/responses/range-codes.stubs.ts'
+            }
+          ],
+          'endpoint-7': [
+            {
+              component: 'stubMixedExactAndRange',
+              filePath: '<output>/stubs/responses/mixed-exact-and-range.stubs.ts'
+            },
+            {
+              component: 'mixedExactAndRangeRequests',
+              filePath: '<output>/stubs/responses/mixed-exact-and-range.stubs.ts'
+            },
+            {
+              component: 'clearMixedExactAndRangeRequests',
+              filePath: '<output>/stubs/responses/mixed-exact-and-range.stubs.ts'
+            }
+          ],
+          'endpoint-8': [
+            {
+              component: 'stubErrorCodes',
+              filePath: '<output>/stubs/responses/error-codes.stubs.ts'
+            },
+            {
+              component: 'errorCodesRequests',
+              filePath: '<output>/stubs/responses/error-codes.stubs.ts'
+            },
+            {
+              component: 'clearErrorCodesRequests',
+              filePath: '<output>/stubs/responses/error-codes.stubs.ts'
+            }
+          ],
+          'endpoint-9': [
+            {
+              component: 'stubMultiContentResponse',
+              filePath: '<output>/stubs/responses/multi-content-response.stubs.ts'
+            },
+            {
+              component: 'multiContentResponseRequests',
+              filePath: '<output>/stubs/responses/multi-content-response.stubs.ts'
+            },
+            {
+              component: 'clearMultiContentResponseRequests',
+              filePath: '<output>/stubs/responses/multi-content-response.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

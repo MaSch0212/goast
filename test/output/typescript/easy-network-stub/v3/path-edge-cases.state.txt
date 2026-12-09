@@ -32,7 +32,8 @@
       'service-1': {
         __source__: 'tag:Paths',
         component: 'PathsStubs',
-        filePath: '<output>/stubs/paths.stubs.ts'
+        filePath: '<output>/stubs/paths.stubs.ts',
+        operations: {}
       }
     }
   }

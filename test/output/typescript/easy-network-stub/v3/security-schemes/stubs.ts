@@ -6,8 +6,13 @@ import { EasyNetworkStubWrapper, createEasyNetworkStubGroup } from './utils/easy
 import type { EasyNetworkStubGroup, EasyNetworkStubWrapperOptions, StubRequestItem } from './utils/easy-network-stub.utils';
 
 export { Service1Stubs } from './stubs/service-1.stubs';
+export { createStandaloneEasyNetworkStubGroup } from './utils/easy-network-stub.utils';
 
 
+/**
+ * @deprecated Create the stub groups on their own with `createStandaloneEasyNetworkStubGroup`, e.g. `createStandaloneEasyNetworkStubGroup(stub, Service1Stubs)`.
+ * This class references the stubs of all tags.
+ */
 export class ApiStubs {
   private readonly _stubWrapper: EasyNetworkStubWrapper;
   private _service1?: EasyNetworkStubGroup<Service1Stubs, this>;

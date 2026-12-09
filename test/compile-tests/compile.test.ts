@@ -36,6 +36,7 @@ const CONTAINER_TS_PROFILES = [
   'angular-services@functions-and-classes',
   'k6-clients',
   'easy-network-stub',
+  'easy-network-stub@functions-and-classes',
 ] as const;
 
 /**

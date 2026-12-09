@@ -43,8 +43,11 @@ type Context = TypeScriptEasyNetworkStubsGeneratorContext;
  * Generates an easy-network-stub stub class for each API service (tag), and an index file that combines them.
  *
  * Each service produces `{outputDir}/{stubsDir}/{service}.stubs.ts`, where `{service}` is the kebab-cased service name.
+ * Depending on `stubStyle`, each endpoint also gets stub functions, and the stub classes are deprecated wrappers or
+ * left out (see `TypeScriptEasyNetworkStubsGeneratorConfig.stubStyle`).
  * The utilities are copied to `{outputDir}/{utilsDir}`. The index file `{outputDir}/{stubsIndexFile}` exports all stub
- * classes and an aggregate `{domainName}_ApiStubs` class (named by `typeNameCasing`) with one group per service.
+ * classes, the `createStandaloneEasyNetworkStubGroup` helper that creates one group on its own, and the deprecated
+ * aggregate `{domainName}_ApiStubs` class (named by `typeNameCasing`) with one group per service.
  *
  * It publishes `typescript.stubs[serviceId]` with the `component` and `filePath` of each stub class, and
  * `typescript.indexFiles.stubs` with the path of the index file, for subsequent generators.
@@ -93,7 +96,7 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
     ctx.output.typescript.indexFiles = this.generateIndexFiles(ctx);
   }
 
-  protected override generateService(ctx: Context, service: ApiService): MaybePromise<TypeScriptExportOutput> {
+  protected override generateService(ctx: Context, service: ApiService): MaybePromise<ServiceOutput> {
     const clientGenerator = this._generatorFactory.create();
     return clientGenerator.generate({
       ...ctx,
@@ -101,7 +104,7 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
     });
   }
 
-  protected override addServiceResult(ctx: Context, service: ApiService, result: TypeScriptExportOutput): void {
+  protected override addServiceResult(ctx: Context, service: ApiService, result: ServiceOutput): void {
     ctx.output.typescript.stubs[service.id] = result;
   }
 
@@ -128,12 +131,33 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
   }
 
   protected getStubsIndexFileContent(ctx: Context): AppendValueGroup<TypeScriptFileBuilder> {
+    const hasClasses = ctx.config.stubStyle !== 'functions';
     return appendValueGroup(
       [
-        appendValueGroup(Object.values(ctx.output.typescript.stubs).map((x) => ts.export(x.component, x.filePath))),
-        this.getStubsClass(ctx),
+        appendValueGroup([
+          ...this.getStubClassOutputs(ctx).map(([, x]) => ts.export(x.component, x.filePath)),
+          ...Object.values(ctx.output.typescript.stubs)
+            .flatMap((x) => Object.values(x.operations).flat())
+            .map((x) => ts.export(x.component, x.filePath)),
+          hasClasses
+            ? ts.export(
+                ctx.refs.createStandaloneEasyNetworkStubGroup.refName,
+                ctx.refs.createStandaloneEasyNetworkStubGroup.moduleNameOrfilePath,
+              )
+            : null,
+          ctx.config.stubStyle !== 'classes'
+            ? ts.export(ctx.refs.easyNetworkStubWrapper.refName, ctx.refs.easyNetworkStubWrapper.moduleNameOrfilePath)
+            : null,
+        ]),
+        hasClasses ? this.getStubsClass(ctx) : null,
       ],
       '\n',
+    );
+  }
+
+  protected getStubClassOutputs(ctx: Context): [string, TypeScriptExportOutput][] {
+    return Object.entries(ctx.output.typescript.stubs).filter(
+      (x): x is [string, ServiceOutput & TypeScriptExportOutput] => x[1].component !== undefined,
     );
   }
 
@@ -141,6 +165,14 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
     const fieldCasing = adjustCasing(ctx.config.propertyNameCasing, { prefix: '_' });
     const serviceNames = Object.fromEntries(ctx.data.services.map((x) => [x.id, x.name]));
     return ts.class(this.getStubsClassName(ctx), {
+      doc: ts.doc({
+        tags: [
+          ts.docTag(
+            'deprecated',
+            `Create the stub groups on their own with \`${ctx.refs.createStandaloneEasyNetworkStubGroup.refName}\`, e.g. \`${ctx.refs.createStandaloneEasyNetworkStubGroup.refName}(stub, ${this.getStubClassOutputs(ctx)[0]?.[1].component ?? 'TagStubs'})\`.\nThis class references the stubs of all tags.`,
+          ),
+        ],
+      }),
       export: true,
       members: [
         ts.property('_stubWrapper', {
@@ -148,7 +180,7 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
           readonly: true,
           type: ctx.refs.easyNetworkStubWrapper(),
         }),
-        ...Object.entries(ctx.output.typescript.stubs).map(([id, x]) =>
+        ...this.getStubClassOutputs(ctx).map(([id, x]) =>
           ts.property<TypeScriptFileBuilder>(toCasing(serviceNames[id], fieldCasing), {
             accessModifier: 'private',
             optional: true,
@@ -175,7 +207,7 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
             body: appendValueGroup(['return this._stubWrapper.requests;'], '\n'),
           }),
         }),
-        ...Object.entries(ctx.output.typescript.stubs).map(([id, x]) =>
+        ...this.getStubClassOutputs(ctx).map(([id, x]) =>
           ts.property<TypeScriptFileBuilder>(toCasing(serviceNames[id], ctx.config.propertyNameCasing), {
             accessModifier: 'public',
             type: ctx.refs.easyNetworkStubGroup([ts.reference(x.component, x.filePath), 'this']),
@@ -200,9 +232,9 @@ export class TypeScriptEasyNetworkStubsGenerator extends OpenApiServicesGenerati
           returnType: 'this',
           body: appendValueGroup(
             [
-              ...Object.keys(ctx.output.typescript.stubs).map(
-                (id) => `this.${toCasing(serviceNames[id], fieldCasing)}?.reset();`,
-              ),
+              ...this.getStubClassOutputs(ctx)
+                .map(([id]) => id)
+                .map((id) => `this.${toCasing(serviceNames[id], fieldCasing)}?.reset();`),
               'return this;',
             ],
             '\n',

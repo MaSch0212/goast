@@ -4,6 +4,7 @@ import {
   adjustCasing,
   type ApiEndpoint,
   type ApiSchema,
+  type ApiService,
   type AppendValueGroup,
   appendValueGroup,
   builderTemplate as s,
@@ -13,6 +14,7 @@ import {
 } from '@goast/core';
 
 import { ts } from '../../../ast/index.ts';
+import type { TypeScriptExportOutput } from '../../../common-results.ts';
 import { TypeScriptFileBuilder } from '../../../file-builder.ts';
 import { TypeScriptFileGenerator } from '../../file-generator.ts';
 import type { TypeScriptEasyNetworkStubGeneratorContext, TypeScriptEasyNetworkStubGeneratorOutput } from './models.ts';
@@ -52,6 +54,11 @@ export class DefaultTypeScriptEasyNetworkStubGenerator
    * @returns The `component` (the stub class name) and `filePath` of the generated stub class.
    */
   public generate(ctx: Context): MaybePromise<Output> {
+    const operations = ctx.config.stubStyle === 'classes' ? {} : this.generateOperations(ctx);
+    if (ctx.config.stubStyle === 'functions') {
+      return { operations };
+    }
+
     const filePath = this.getStubFilePath(ctx);
     const name = this.getStubClassName(ctx);
 
@@ -60,11 +67,9 @@ export class DefaultTypeScriptEasyNetworkStubGenerator
       filePath,
       options: ctx.config,
       generator: (b) => {
-        ctx.service.endpoints.forEach((endpoint) => {
-          console.log(
-            `  ${getSourceDisplayName(ctx.data, endpoint)} [${toCasing(endpoint.name, ctx.config.functionNameCasing)}]`,
-          );
-        });
+        if (ctx.config.stubStyle === 'classes') {
+          this.logEndpoints(ctx);
+        }
         b.append(this.getStubFileContent(ctx));
       },
     });
@@ -72,10 +77,95 @@ export class DefaultTypeScriptEasyNetworkStubGenerator
     return {
       filePath,
       component: name,
+      operations,
     };
   }
 
+  protected logEndpoints(ctx: Context): void {
+    ctx.service.endpoints.forEach((endpoint) => {
+      console.log(
+        `  ${getSourceDisplayName(ctx.data, endpoint)} [${toCasing(endpoint.name, ctx.config.functionNameCasing)}]`,
+      );
+    });
+  }
+
+  protected generateOperations(ctx: Context): Record<string, TypeScriptExportOutput[]> {
+    this.logEndpoints(ctx);
+    const result: Record<string, TypeScriptExportOutput[]> = {};
+    for (const endpoint of ctx.service.endpoints) {
+      if (this.getOperationOwnerService(ctx, endpoint).id !== ctx.service.id) continue;
+      const filePath = this.getOperationFilePath(ctx, endpoint);
+      TypeScriptFileBuilder.generate({
+        logName: `stub functions ${this.getEndpointStubMethodName(ctx, endpoint)}`,
+        filePath,
+        options: ctx.config,
+        generator: (b) => b.append(this.getOperationFileContent(ctx, endpoint)),
+      });
+      result[endpoint.id] = [
+        this.getEndpointStubMethodName(ctx, endpoint),
+        this.getEndpointRequestsPropertyName(ctx, endpoint),
+        this.getEndpointClearRequestsFunctionName(ctx, endpoint),
+      ].map((component) => ({ component, filePath }));
+    }
+    return result;
+  }
+
+  protected getOperationFileContent(ctx: Context, endpoint: ApiEndpoint): AppendValueGroup<Builder> {
+    const requestType = this.getSchemaType(ctx, endpoint.requestBody?.content[0].schema);
+    const route = this.getEndpointRouteConstantName(ctx, endpoint);
+    const matcher = this.getEndpointRequestMatcherName(ctx, endpoint);
+    const requestInfoType = ctx.refs.stubRequestInfo([ts.typeof(route), requestType]);
+    return appendValueGroup(
+      [
+        ts.variable(route, { readonly: true, value: s`${ts.string(this.getStubRoute(ctx, endpoint))} as const` }),
+        this.getResponderVariable(ctx, endpoint),
+        ts.function<Builder>(matcher, {
+          parameters: [ts.parameter('item', { type: ctx.refs.stubRequestItem() })],
+          returnType: ts.refs.boolean(),
+          body: s`return item.method === ${ts.string(endpoint.method.toUpperCase())} && item.route === ${route};`,
+        }),
+        ts.function<Builder>(this.getEndpointStubMethodName(ctx, endpoint), {
+          export: true,
+          parameters: [
+            ts.parameter('stub', { type: ctx.refs.easyNetworkStubWrapper() }),
+            ts.parameter('response', {
+              type: ctx.refs.strictRouteResponseCallback([
+                requestType,
+                ts.typeof(route),
+                ts.typeof(this.getResponderVariableName(ctx, endpoint)),
+              ]),
+            }),
+          ],
+          returnType: ctx.refs.stubHandle(),
+          body: s`return stub.stub2<${requestType}>()(${s.indent`
+              ${ts.string(endpoint.method.toUpperCase())},
+              ${route},
+              async (request) => {${s.indent`
+                throw await response(${this.getResponderVariableName(ctx, endpoint)}, request);`}
+              }`}
+            );`,
+        }),
+        ts.function<Builder>(this.getEndpointRequestsPropertyName(ctx, endpoint), {
+          export: true,
+          parameters: [ts.parameter('stub', { type: ctx.refs.easyNetworkStubWrapper() })],
+          returnType: ts.arrayType(requestInfoType, { readonly: true }),
+          body: s`return stub.requests.filter(${matcher}).map((x) => x.request as ${requestInfoType});`,
+        }),
+        ts.function<Builder>(this.getEndpointClearRequestsFunctionName(ctx, endpoint), {
+          export: true,
+          parameters: [ts.parameter('stub', { type: ctx.refs.easyNetworkStubWrapper() })],
+          returnType: ts.refs.void_(),
+          body: s`stub.clearRequests(${matcher});`,
+        }),
+      ],
+      '\n',
+    );
+  }
+
   protected getStubFileContent(ctx: Context): AppendValueGroup<Builder> {
+    if (ctx.config.stubStyle !== 'classes') {
+      return appendValueGroup([this.getWrapperStubClass(ctx)], '\n');
+    }
     return appendValueGroup(
       [...ctx.service.endpoints.map((endpoint) => this.getResponderVariable(ctx, endpoint)), this.getStubClass(ctx)],
       '\n',
@@ -148,6 +238,96 @@ export class DefaultTypeScriptEasyNetworkStubGenerator
         }),
       ],
     });
+  }
+
+  protected getWrapperStubClass(ctx: Context): ts.Class<Builder> {
+    const example = ctx.service.endpoints[0];
+    return ts.class(this.getStubClassName(ctx), {
+      doc: ts.doc({
+        tags: [
+          ts.docTag(
+            'deprecated',
+            'Use the stub functions instead' +
+              (example ? ` (e.g. \`${this.getEndpointStubMethodName(ctx, example)}\`)` : '') +
+              ' with an `EasyNetworkStubWrapper`.',
+          ),
+        ],
+      }),
+      export: true,
+      extends: ctx.refs.easyNetworkStubBase(),
+      members: [
+        ...ctx.service.endpoints.map((endpoint) => {
+          const fn = this.getOperationReference(ctx, endpoint, this.getEndpointRequestsPropertyName(ctx, endpoint));
+          return ts.property<Builder>(this.getEndpointRequestsPropertyName(ctx, endpoint), {
+            readonly: true,
+            accessModifier: 'public',
+            type: ts.refs.returnType([ts.typeof(fn)]),
+            get: ts.property.getter({ body: s<Builder>`return ${fn}(this.stubWrapper);` }),
+          });
+        }),
+        ...ctx.service.endpoints.map((endpoint) => {
+          const fn = this.getOperationReference(ctx, endpoint, this.getEndpointStubMethodName(ctx, endpoint));
+          return ts.method<Builder>(this.getEndpointStubMethodName(ctx, endpoint), {
+            accessModifier: 'public',
+            parameters: [ts.parameter('response', { type: s<Builder>`Parameters<typeof ${fn}>[1]` })],
+            returnType: 'this',
+            body: appendValueGroup([s<Builder>`${fn}(this.stubWrapper, response);`, 'return this;'], '\n'),
+          });
+        }),
+        ts.method('reset', {
+          accessModifier: 'public',
+          override: true,
+          returnType: ts.refs.void_(),
+          body: appendValueGroup<Builder>(
+            [
+              ...ctx.service.endpoints.map(
+                (endpoint) =>
+                  s<Builder>`${this.getOperationReference(
+                    ctx,
+                    endpoint,
+                    this.getEndpointClearRequestsFunctionName(ctx, endpoint),
+                  )}(this.stubWrapper);`,
+              ),
+              'super.reset();',
+            ],
+            '\n',
+          ),
+        }),
+      ],
+    });
+  }
+
+  protected getOperationReference(ctx: Context, endpoint: ApiEndpoint, name: string): ts.Reference<Builder> {
+    return ts.reference<Builder>(name, this.getOperationFilePath(ctx, endpoint));
+  }
+
+  /**
+   * Gets the service whose directory holds the stub functions of an endpoint. An endpoint with several tags belongs to
+   * several services, but its functions are generated only once, for the first of them.
+   */
+  protected getOperationOwnerService(ctx: Context, endpoint: ApiEndpoint): ApiService {
+    return ctx.data.services.find((x) => x.endpoints.some((e) => e.id === endpoint.id)) ?? ctx.service;
+  }
+
+  protected getOperationFilePath(ctx: Context, endpoint: ApiEndpoint): string {
+    return resolve(
+      ctx.config.outputDir,
+      ctx.config.stubsDir,
+      toCasing(this.getOperationOwnerService(ctx, endpoint).name, ctx.config.fileNameCasing),
+      `${toCasing(endpoint.name, ctx.config.stubFileNameCasing ?? ctx.config.fileNameCasing)}.ts`,
+    );
+  }
+
+  protected getEndpointRouteConstantName(ctx: Context, endpoint: ApiEndpoint): string {
+    return toCasing(endpoint.name + '_Route', ctx.config.constantNameCasing);
+  }
+
+  protected getEndpointRequestMatcherName(ctx: Context, endpoint: ApiEndpoint): string {
+    return toCasing('is_' + endpoint.name + '_Request', ctx.config.functionNameCasing);
+  }
+
+  protected getEndpointClearRequestsFunctionName(ctx: Context, endpoint: ApiEndpoint): string {
+    return toCasing('clear_' + endpoint.name + '_Requests', ctx.config.functionNameCasing);
   }
 
   protected getEndpointRequestsType(

@@ -1,0 +1,99 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {},
+    stubs: {
+      'service-1': {
+        __source__: 'tag:service-1',
+        component: 'Service1Stubs',
+        filePath: '<output>/stubs/service-1.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubInheritsSecurity',
+              filePath: '<output>/stubs/service-1/inherits-security.stubs.ts'
+            },
+            {
+              component: 'inheritsSecurityRequests',
+              filePath: '<output>/stubs/service-1/inherits-security.stubs.ts'
+            },
+            {
+              component: 'clearInheritsSecurityRequests',
+              filePath: '<output>/stubs/service-1/inherits-security.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubOverridesSecurity',
+              filePath: '<output>/stubs/service-1/overrides-security.stubs.ts'
+            },
+            {
+              component: 'overridesSecurityRequests',
+              filePath: '<output>/stubs/service-1/overrides-security.stubs.ts'
+            },
+            {
+              component: 'clearOverridesSecurityRequests',
+              filePath: '<output>/stubs/service-1/overrides-security.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubNoSecurity',
+              filePath: '<output>/stubs/service-1/no-security.stubs.ts'
+            },
+            {
+              component: 'noSecurityRequests',
+              filePath: '<output>/stubs/service-1/no-security.stubs.ts'
+            },
+            {
+              component: 'clearNoSecurityRequests',
+              filePath: '<output>/stubs/service-1/no-security.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubMultiSecurity',
+              filePath: '<output>/stubs/service-1/multi-security.stubs.ts'
+            },
+            {
+              component: 'multiSecurityRequests',
+              filePath: '<output>/stubs/service-1/multi-security.stubs.ts'
+            },
+            {
+              component: 'clearMultiSecurityRequests',
+              filePath: '<output>/stubs/service-1/multi-security.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubAndSecurity',
+              filePath: '<output>/stubs/service-1/and-security.stubs.ts'
+            },
+            {
+              component: 'andSecurityRequests',
+              filePath: '<output>/stubs/service-1/and-security.stubs.ts'
+            },
+            {
+              component: 'clearAndSecurityRequests',
+              filePath: '<output>/stubs/service-1/and-security.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubScopedSecurity',
+              filePath: '<output>/stubs/service-1/scoped-security.stubs.ts'
+            },
+            {
+              component: 'scopedSecurityRequests',
+              filePath: '<output>/stubs/service-1/scoped-security.stubs.ts'
+            },
+            {
+              component: 'clearScopedSecurityRequests',
+              filePath: '<output>/stubs/service-1/scoped-security.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

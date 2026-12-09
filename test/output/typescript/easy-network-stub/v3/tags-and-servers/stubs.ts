@@ -12,8 +12,13 @@ export { AlphaStubs } from './stubs/alpha.stubs';
 export { BetaStubs } from './stubs/beta.stubs';
 export { Service2Stubs } from './stubs/service-2.stubs';
 export { TagWithSpaceStubs } from './stubs/tag-with-space.stubs';
+export { createStandaloneEasyNetworkStubGroup } from './utils/easy-network-stub.utils';
 
 
+/**
+ * @deprecated Create the stub groups on their own with `createStandaloneEasyNetworkStubGroup`, e.g. `createStandaloneEasyNetworkStubGroup(stub, AlphaStubs)`.
+ * This class references the stubs of all tags.
+ */
 export class ApiStubs {
   private readonly _stubWrapper: EasyNetworkStubWrapper;
   private _alpha?: EasyNetworkStubGroup<AlphaStubs, this>;

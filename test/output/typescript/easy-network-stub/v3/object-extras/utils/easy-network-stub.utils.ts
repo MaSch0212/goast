@@ -162,6 +162,14 @@ export class EasyNetworkStubWrapper {
   }
 
   /**
+   * Forgets remembered requests.
+   * @param filter Selects the requests to forget. Forgets all requests if omitted.
+   */
+  public clearRequests(filter?: (item: StubRequestItem) => boolean): void {
+    this._requests = filter ? this._requests.filter((x) => !filter(x)) : [];
+  }
+
+  /**
    * Reset the stubs and requests.
    */
   public reset(): void {
@@ -246,6 +254,56 @@ export function createEasyNetworkStubGroup<GroupContainer, Group>(
   };
   Object.setPrototypeOf(groupFn, groupType.prototype);
   return Object.assign(groupFn, group);
+}
+
+const sharedStubWrappers = new WeakMap<EasyNetworkStub, EasyNetworkStubWrapper>();
+
+function getSharedStubWrapper(
+  stub: EasyNetworkStub,
+  options: Partial<EasyNetworkStubWrapperOptions> | undefined,
+): EasyNetworkStubWrapper {
+  const existing = sharedStubWrappers.get(stub);
+  if (!existing) {
+    const wrapper = new EasyNetworkStubWrapper(stub, options);
+    sharedStubWrappers.set(stub, wrapper);
+    return wrapper;
+  }
+  for (const [key, value] of Object.entries(options ?? {}) as [keyof EasyNetworkStubWrapperOptions, unknown][]) {
+    if (value !== undefined && existing.options[key] !== value) {
+      throw new Error(
+        `The stub groups of this EasyNetworkStub share one wrapper, which was created with option ${key} = ${String(
+          existing.options[key],
+        )}, but ${String(value)} was given.`,
+      );
+    }
+  }
+  return existing;
+}
+
+/**
+ * Creates a stub group on its own, without the class that combines all groups of an API.
+ *
+ * All groups created for the same `EasyNetworkStub` share one `EasyNetworkStubWrapper`, like the groups of the
+ * combining class do: options and remembered requests are shared, and `reset` clears only the group's own requests.
+ * The options are applied by the first group created for a stub; a later group passing different options throws.
+ * @param stub The `EasyNetworkStub` to register the stubs on.
+ * @param groupType The generated stubs class of the group, e.g. `PetsStubs`.
+ * @param options The options of the shared wrapper.
+ * @returns The group, which can also be called with stub actions and then returns itself.
+ */
+export function createStandaloneEasyNetworkStubGroup<Group>(
+  stub: EasyNetworkStub,
+  groupType: GroupType<Group>,
+  options?: Partial<EasyNetworkStubWrapperOptions>,
+): EasyNetworkStubGroup<Group, Group> {
+  const group = new groupType(getSharedStubWrapper(stub, options));
+  const groupFn = (stubActions: (stubs: Group) => void) => {
+    stubActions(result);
+    return result;
+  };
+  Object.setPrototypeOf(groupFn, groupType.prototype);
+  const result: EasyNetworkStubGroup<Group, Group> = Object.assign(groupFn, group);
+  return result;
 }
 
 function sleep(ms: number): Promise<void> {

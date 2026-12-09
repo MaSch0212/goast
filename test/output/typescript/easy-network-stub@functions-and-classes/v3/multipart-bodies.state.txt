@@ -1,0 +1,281 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//file/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n  file: Blob;\n}',
+        imports: []
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//mixed/post/requestBody/content/multipart/form-data/schema/properties/active',
+        component: 'boolean',
+        imports: []
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//nested/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n  metadata?: {\n    author?: string;\n    version?: number;\n  };\n}',
+        imports: []
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//nested/post/requestBody/content/multipart/form-data/schema/properties/metadata',
+        component: '{\n  author?: string;\n  version?: number;\n}',
+        imports: []
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//nested/post/requestBody/content/multipart/form-data/schema/properties/metadata/properties/author',
+        component: 'string',
+        imports: []
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//nested/post/requestBody/content/multipart/form-data/schema/properties/metadata/properties/version',
+        component: 'number',
+        imports: []
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//ref-part/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n  payload?: Payload;\n}',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/payload.ts',
+            name: 'Payload',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/components/schemas/Payload',
+        additionalExports: [],
+        component: 'Payload',
+        filePath: '<output>/models/payload.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/payload.ts',
+            name: 'Payload',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/components/schemas/Payload',
+        additionalExports: [],
+        component: 'Payload',
+        filePath: '<output>/models/payload.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/payload.ts',
+            name: 'Payload',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/components/schemas/Payload/properties/id',
+        component: 'string',
+        imports: []
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/components/schemas/Payload/properties/name',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//file/post/requestBody/content/multipart/form-data/schema/properties/file',
+        component: 'Blob',
+        imports: []
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//encoded/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n' +
+          '  file?: Blob;\n' +
+          '  label?: string;\n' +
+          '  quantity?: number;\n' +
+          '  active?: boolean;\n' +
+          '}',
+        imports: []
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//encoded/post/requestBody/content/multipart/form-data/schema/properties/file',
+        component: 'Blob',
+        imports: []
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//encoded/post/requestBody/content/multipart/form-data/schema/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//encoded/post/requestBody/content/multipart/form-data/schema/properties/quantity',
+        component: 'number',
+        imports: []
+      },
+      'schema-24': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//encoded/post/requestBody/content/multipart/form-data/schema/properties/active',
+        component: 'boolean',
+        imports: []
+      },
+      'schema-25': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//optional-file/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n  file?: Blob;\n}',
+        imports: []
+      },
+      'schema-26': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//optional-file/post/requestBody/content/multipart/form-data/schema/properties/file',
+        component: 'Blob',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//files/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n  files?: (Blob)[];\n}',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//files/post/requestBody/content/multipart/form-data/schema/properties/files',
+        component: '(Blob)[]',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//files/post/requestBody/content/multipart/form-data/schema/properties/files/items',
+        component: 'Blob',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//mixed/post/requestBody/content/multipart/form-data/schema',
+        component: '{\n' +
+          '  file?: Blob;\n' +
+          '  label?: string;\n' +
+          '  quantity?: number;\n' +
+          '  active?: boolean;\n' +
+          '}',
+        imports: []
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//mixed/post/requestBody/content/multipart/form-data/schema/properties/file',
+        component: 'Blob',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//mixed/post/requestBody/content/multipart/form-data/schema/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/multipart-bodies.yml#/paths//mixed/post/requestBody/content/multipart/form-data/schema/properties/quantity',
+        component: 'number',
+        imports: []
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Multipart',
+        component: 'MultipartStubs',
+        filePath: '<output>/stubs/multipart.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubSingleFile',
+              filePath: '<output>/stubs/multipart/single-file.stubs.ts'
+            },
+            {
+              component: 'singleFileRequests',
+              filePath: '<output>/stubs/multipart/single-file.stubs.ts'
+            },
+            {
+              component: 'clearSingleFileRequests',
+              filePath: '<output>/stubs/multipart/single-file.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubMultipleFiles',
+              filePath: '<output>/stubs/multipart/multiple-files.stubs.ts'
+            },
+            {
+              component: 'multipleFilesRequests',
+              filePath: '<output>/stubs/multipart/multiple-files.stubs.ts'
+            },
+            {
+              component: 'clearMultipleFilesRequests',
+              filePath: '<output>/stubs/multipart/multiple-files.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubFileAndFields',
+              filePath: '<output>/stubs/multipart/file-and-fields.stubs.ts'
+            },
+            {
+              component: 'fileAndFieldsRequests',
+              filePath: '<output>/stubs/multipart/file-and-fields.stubs.ts'
+            },
+            {
+              component: 'clearFileAndFieldsRequests',
+              filePath: '<output>/stubs/multipart/file-and-fields.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubNestedObjectPart',
+              filePath: '<output>/stubs/multipart/nested-object-part.stubs.ts'
+            },
+            {
+              component: 'nestedObjectPartRequests',
+              filePath: '<output>/stubs/multipart/nested-object-part.stubs.ts'
+            },
+            {
+              component: 'clearNestedObjectPartRequests',
+              filePath: '<output>/stubs/multipart/nested-object-part.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubRefPart',
+              filePath: '<output>/stubs/multipart/ref-part.stubs.ts'
+            },
+            {
+              component: 'refPartRequests',
+              filePath: '<output>/stubs/multipart/ref-part.stubs.ts'
+            },
+            {
+              component: 'clearRefPartRequests',
+              filePath: '<output>/stubs/multipart/ref-part.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubWithEncoding',
+              filePath: '<output>/stubs/multipart/with-encoding.stubs.ts'
+            },
+            {
+              component: 'withEncodingRequests',
+              filePath: '<output>/stubs/multipart/with-encoding.stubs.ts'
+            },
+            {
+              component: 'clearWithEncodingRequests',
+              filePath: '<output>/stubs/multipart/with-encoding.stubs.ts'
+            }
+          ],
+          'endpoint-7': [
+            {
+              component: 'stubOptionalFile',
+              filePath: '<output>/stubs/multipart/optional-file.stubs.ts'
+            },
+            {
+              component: 'optionalFileRequests',
+              filePath: '<output>/stubs/multipart/optional-file.stubs.ts'
+            },
+            {
+              component: 'clearOptionalFileRequests',
+              filePath: '<output>/stubs/multipart/optional-file.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

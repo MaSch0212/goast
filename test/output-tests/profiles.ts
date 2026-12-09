@@ -159,6 +159,15 @@ export const profiles: Profile[] = [
     versions: 'all',
     configure: (g) => g.useType(TypeScriptModelsGenerator, base).useType(TypeScriptEasyNetworkStubsGenerator, base),
   },
+  {
+    name: 'easy-network-stub@functions-and-classes',
+    language: 'typescript',
+    versions: 'all',
+    configure: (g) =>
+      g
+        .useType(TypeScriptModelsGenerator, base)
+        .useType(TypeScriptEasyNetworkStubsGenerator, { ...base, stubStyle: 'functions-and-classes' }),
+  },
 
   // Go.
   {

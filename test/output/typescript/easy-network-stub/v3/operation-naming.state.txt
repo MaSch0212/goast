@@ -37,7 +37,8 @@
       'service-1': {
         __source__: 'tag:Naming',
         component: 'NamingStubs',
-        filePath: '<output>/stubs/naming.stubs.ts'
+        filePath: '<output>/stubs/naming.stubs.ts',
+        operations: {}
       }
     }
   }

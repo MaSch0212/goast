@@ -277,7 +277,8 @@
       'service-1': {
         __source__: 'tag:Tickets',
         component: 'TicketsStubs',
-        filePath: '<output>/stubs/tickets.stubs.ts'
+        filePath: '<output>/stubs/tickets.stubs.ts',
+        operations: {}
       }
     }
   }

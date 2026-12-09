@@ -1,0 +1,4 @@
+stubs/naming/head-items.stubs.ts:17:10 TS2367 This comparison appears to be unintentional because the types 'HttpMethod' and '"HEAD"' have no overlap.
+stubs/naming/head-items.stubs.ts:26:5 TS2345 Argument of type '"HEAD"' is not assignable to parameter of type 'HttpMethod'.
+stubs/naming/options-items.stubs.ts:17:10 TS2367 This comparison appears to be unintentional because the types 'HttpMethod' and '"OPTIONS"' have no overlap.
+stubs/naming/options-items.stubs.ts:26:5 TS2345 Argument of type '"OPTIONS"' is not assignable to parameter of type 'HttpMethod'.

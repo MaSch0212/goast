@@ -217,7 +217,8 @@
       'service-1': {
         __source__: 'tag:Deprecation',
         component: 'DeprecationStubs',
-        filePath: '<output>/stubs/deprecation.stubs.ts'
+        filePath: '<output>/stubs/deprecation.stubs.ts',
+        operations: {}
       }
     }
   }

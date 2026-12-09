@@ -4,7 +4,13 @@ import { EasyNetworkStubWrapper } from './utils/easy-network-stub.utils';
 
 import type { EasyNetworkStubWrapperOptions, StubRequestItem } from './utils/easy-network-stub.utils';
 
+export { createStandaloneEasyNetworkStubGroup } from './utils/easy-network-stub.utils';
 
+
+/**
+ * @deprecated Create the stub groups on their own with `createStandaloneEasyNetworkStubGroup`, e.g. `createStandaloneEasyNetworkStubGroup(stub, TagStubs)`.
+ * This class references the stubs of all tags.
+ */
 export class ApiStubs {
   private readonly _stubWrapper: EasyNetworkStubWrapper;
 
