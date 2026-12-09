@@ -1,5 +1,8 @@
 FROM gradle:8.14-jdk21
 
+# /root/.gradle links here, so the warmup and every later build pick it up.
+COPY maven-mirror.init.gradle.kts /home/gradle/.gradle/init.d/
+
 # The warm dependency cache is what makes this job fast, and it must be its own layer so that editing
 # the synthesized build never invalidates it.
 WORKDIR /opt/warmup
