@@ -143,16 +143,20 @@ jobs:
         uses: ./.github/actions/docker
 
       # `buildImage` already derives the content-hash tag, skips the build when that tag is present, and
-      # switches to `--cache-from type=gha --cache-to type=gha,mode=max` when `CI` is set. Hand-rolling
-      # a `docker buildx build` here would produce a *differently tagged* image, so every downstream job
-      # would miss the tag it looks for and rebuild from scratch — the exact opposite of the point of
-      # this job. The image itself does not survive to the next job; the layer cache does.
+      # reads the `type=gha` cache, scoped per image, when `CI` is set. Hand-rolling a `docker buildx
+      # build` here would produce a *differently tagged* image, so every downstream job would miss the tag
+      # it looks for and rebuild from scratch — the exact opposite of the point of this job. The image
+      # itself does not survive to the next job; the layer cache does.
+      #
+      # `GOAST_IMAGE_CACHE_EXPORT` makes this job the only writer of that cache; downstream jobs only read
+      # it (see `buildCacheArgs` in `test/harness/docker.ts`).
       #
       # The image name is passed through the environment rather than interpolated into the script text,
       # so the value is data to the script instead of source code.
       - name: Warm the layer cache
         env:
           IMAGE: ${{ matrix.image }}
+          GOAST_IMAGE_CACHE_EXPORT: '1'
         run: |
           node --conditions=source --input-type=module-typescript -e "import { buildImage } from '@goast/test-harness';
           const image = process.env.IMAGE;
