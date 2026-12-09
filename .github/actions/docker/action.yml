@@ -1,9 +1,9 @@
 name: Docker
 description: A Buildx builder that can export layer cache, plus the credentials the GHA cache backend needs.
 
-# `test/harness/docker.ts`'s `buildImage` builds with `--cache-from type=gha --cache-to type=gha,mode=max`
-# whenever `CI` is set. Two things on a stock runner stop that from working, and both fail loudly rather
-# than merely losing the cache, so every job that builds an image needs this action:
+# `test/harness/docker.ts`'s `buildImage` builds with `--cache-from type=gha` whenever `CI` is set, plus
+# `--cache-to type=gha,mode=max` in the `images` job (`buildCacheArgs`). Two things on a stock runner stop
+# that from working, so every job that builds an image needs this action:
 #
 # 1. The runner's default Buildx builder uses the `docker` driver, which cannot export cache at all —
 #    `--cache-to` aborts the build outright. `setup-buildx-action` creates and selects a

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  buildCacheArgs,
   buildImage,
   dockerRunArgs,
   hashBuildContext,
@@ -176,6 +177,28 @@ describe('dockerRunArgs', () => {
 describe('imageTag', () => {
   it('embeds the context hash so a stale image cannot be silently reused', () => {
     expect(imageTag('kotlin', 'abcdef1234')).toBe('goast-test-kotlin:abcdef1234');
+  });
+});
+
+describe('buildCacheArgs', () => {
+  it('reads a local cache directory outside CI', () => {
+    expect(buildCacheArgs('kotlin', {})).toEqual([
+      '--cache-from',
+      `type=local,src=${join(tmpdir(), 'goast-docker-cache')}`,
+    ]);
+  });
+
+  it('reads the gha cache from a scope of its own per image in CI, without exporting', () => {
+    expect(buildCacheArgs('kotlin', { CI: 'true' })).toEqual(['--cache-from', 'type=gha,scope=kotlin']);
+  });
+
+  it('exports to that same scope only when GOAST_IMAGE_CACHE_EXPORT is set', () => {
+    expect(buildCacheArgs('go', { CI: 'true', GOAST_IMAGE_CACHE_EXPORT: '1' })).toEqual([
+      '--cache-from',
+      'type=gha,scope=go',
+      '--cache-to',
+      'type=gha,scope=go,mode=max,ignore-error=true',
+    ]);
   });
 });
 

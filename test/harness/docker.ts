@@ -157,10 +157,38 @@ export async function hashBuildContext(contextDir: string): Promise<string> {
 }
 
 /**
+ * BuildKit cache flags for image `name`: a local cache directory outside CI, the GitHub Actions cache in CI.
+ *
+ * Each image gets its own `scope`. A gha export replaces its scope's index with only the layers of the
+ * build that wrote it, so with one shared scope the last image job to finish erased every other image's
+ * entry and the jobs downstream rebuilt from scratch (the Kotlin one hammering Maven Central into 429s).
+ *
+ * Only builds with `GOAST_IMAGE_CACHE_EXPORT` set export: the `images` job writes, everyone else reads.
+ * A downstream export would rewrite the index again and upload yet another copy of a non-reproducible
+ * layer, crowding the repo's 10 GB cache into evicting the layers that matter.
+ *
+ * `ignore-error=true` on the export, and it is not defensive habit. A layer cache is an optimisation:
+ * when it fails, the correct outcome is a slower build, never a failed one. Without this flag BuildKit
+ * aborts the whole build if the cache backend refuses the export — measured on the first real CI run,
+ * where every image job failed *after* building its image successfully, purely because the GitHub cache
+ * service returned an error page. Cache *import* is already non-fatal in BuildKit, so only the export
+ * needs saying. The error still appears in the build log, so a permanently broken cache is visible
+ * rather than silent — it just no longer takes the run down with it.
+ */
+export function buildCacheArgs(name: string, env: NodeJS.ProcessEnv = process.env): string[] {
+  if ((env.CI ?? '') === '') return ['--cache-from', `type=local,src=${join(tmpdir(), 'goast-docker-cache')}`];
+
+  const cache = `type=gha,scope=${name}`;
+  const args = ['--cache-from', cache];
+  if ((env.GOAST_IMAGE_CACHE_EXPORT ?? '') !== '') args.push('--cache-to', `${cache},mode=max,ignore-error=true`);
+  return args;
+}
+
+/**
  * Builds the image for `contextDir` and returns its tag.
  *
- * `type=gha` cache in CI and a local cache directory otherwise, so a warm run reuses layers. The
- * build is skipped when an image with the derived tag already exists locally.
+ * The build is skipped when an image with the derived tag already exists locally; see
+ * {@link buildCacheArgs} for the layer cache it reads and writes.
  */
 export async function buildImage(name: string, contextDir: string): Promise<string> {
   await requireDocker();
@@ -169,21 +197,9 @@ export async function buildImage(name: string, contextDir: string): Promise<stri
   const inspect = await runCommand('docker', ['image', 'inspect', tag], { stdout: 'ignore', stderr: 'ignore' });
   if (inspect.code === 0) return tag;
 
-  // `ignore-error=true` on the export, and it is not defensive habit. A layer cache is an optimisation:
-  // when it fails, the correct outcome is a slower build, never a failed one. Without this flag BuildKit
-  // aborts the whole build if the cache backend refuses the export — measured on the first real CI run,
-  // where every image job failed *after* building its image successfully, purely because the GitHub cache
-  // service returned an error page. Cache *import* is already non-fatal in BuildKit, so only the export
-  // needs saying. The error still appears in the build log, so a permanently broken cache is visible
-  // rather than silent — it just no longer takes the run down with it.
-  const cacheArgs =
-    (process.env.CI ?? '') !== ''
-      ? ['--cache-from', 'type=gha', '--cache-to', 'type=gha,mode=max,ignore-error=true']
-      : ['--cache-from', `type=local,src=${join(tmpdir(), 'goast-docker-cache')}`];
-
   const { code, stderr } = await runCommand(
     'docker',
-    ['buildx', 'build', '--load', '--tag', tag, ...cacheArgs, contextDir],
+    ['buildx', 'build', '--load', '--tag', tag, ...buildCacheArgs(name), contextDir],
     { stdout: 'inherit' },
   );
   if (code !== 0) throw new Error(`Failed to build image ${tag}:\n${stderr}`);
