@@ -282,6 +282,7 @@
         __source__: 'tag:Tickets',
         component: 'TicketsService',
         filePath: '<output>/services/tickets.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'ListTicketsApiResponse',

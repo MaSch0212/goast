@@ -169,7 +169,8 @@
       'service-1': {
         __source__: 'tag:Pets',
         component: 'PetsStubs',
-        filePath: '<output>/stubs/pets.stubs.ts'
+        filePath: '<output>/stubs/pets.stubs.ts',
+        operations: {}
       }
     }
   }

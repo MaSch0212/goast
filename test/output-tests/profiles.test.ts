@@ -5,8 +5,8 @@ import { OpenApiGenerator } from '@goast/core';
 import { profiles } from './profiles.ts';
 
 describe('profiles', () => {
-  it('covers all twenty-four generator and config combinations', () => {
-    expect(profiles).toHaveLength(24);
+  it('covers all twenty-six generator and config combinations', () => {
+    expect(profiles).toHaveLength(26);
   });
 
   it('uses a unique language and name pair per profile', () => {

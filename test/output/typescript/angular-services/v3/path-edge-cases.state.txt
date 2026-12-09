@@ -37,6 +37,7 @@
         __source__: 'tag:Paths',
         component: 'PathsService',
         filePath: '<output>/services/paths.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'OverlapTemplatedApiResponse',

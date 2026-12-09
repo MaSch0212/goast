@@ -1,0 +1,112 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//inherited/{id}/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//inherited/{id}/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//inherited/{id}/post/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//overridden/{id}/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//overridden/{id}/parameters/1/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/paths//overridden/{id}/get/parameters/0/schema',
+        component: 'number',
+        imports: []
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/components/parameters/IdParam/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/parameter-inheritance.yml#/components/parameters/PageParam/schema',
+        component: 'number',
+        imports: []
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Inheritance',
+        component: 'InheritanceStubs',
+        filePath: '<output>/stubs/inheritance.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubInheritsParams',
+              filePath: '<output>/stubs/inheritance/inherits-params.stubs.ts'
+            },
+            {
+              component: 'inheritsParamsRequests',
+              filePath: '<output>/stubs/inheritance/inherits-params.stubs.ts'
+            },
+            {
+              component: 'clearInheritsParamsRequests',
+              filePath: '<output>/stubs/inheritance/inherits-params.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubInheritsAndAdds',
+              filePath: '<output>/stubs/inheritance/inherits-and-adds.stubs.ts'
+            },
+            {
+              component: 'inheritsAndAddsRequests',
+              filePath: '<output>/stubs/inheritance/inherits-and-adds.stubs.ts'
+            },
+            {
+              component: 'clearInheritsAndAddsRequests',
+              filePath: '<output>/stubs/inheritance/inherits-and-adds.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubOverridesParam',
+              filePath: '<output>/stubs/inheritance/overrides-param.stubs.ts'
+            },
+            {
+              component: 'overridesParamRequests',
+              filePath: '<output>/stubs/inheritance/overrides-param.stubs.ts'
+            },
+            {
+              component: 'clearOverridesParamRequests',
+              filePath: '<output>/stubs/inheritance/overrides-param.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubRefParam',
+              filePath: '<output>/stubs/inheritance/ref-param.stubs.ts'
+            },
+            {
+              component: 'refParamRequests',
+              filePath: '<output>/stubs/inheritance/ref-param.stubs.ts'
+            },
+            {
+              component: 'clearRefParamRequests',
+              filePath: '<output>/stubs/inheritance/ref-param.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

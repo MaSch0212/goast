@@ -174,7 +174,8 @@
       'service-1': {
         __source__: 'tag:Multipart',
         component: 'MultipartStubs',
-        filePath: '<output>/stubs/multipart.stubs.ts'
+        filePath: '<output>/stubs/multipart.stubs.ts',
+        operations: {}
       }
     }
   }

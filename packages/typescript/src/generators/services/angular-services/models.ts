@@ -21,6 +21,24 @@ import type { getReferenceFactories } from './refs.ts';
  */
 export type TypeScriptAngularServicesGeneratorConfig = TypeScriptGeneratorConfig & {
   /**
+   * What the API client code consists of.
+   * - `classes` - one service class per OpenAPI service (tag), with one method per endpoint
+   * - `functions-and-classes` - one exported function per endpoint in its own file, taking an `ApiClient`, plus the
+   *   service classes as deprecated wrappers that delegate to the functions
+   * - `functions` - only the functions per endpoint, no service classes
+   *
+   * With `functions-and-classes` and `functions`, the configuration class and the service classes are provided in
+   * `root`, the provide function only provides a given configuration, and `utils/api-client.ts` contains the
+   * `{domainName}ApiClient` type, branded so that the client of another generated API is rejected, an
+   * `inject{domainName}ApiClient` function that creates one in an injection context, and `create{domainName}ApiClient`.
+   * The service classes then use the configuration provided in root, also when `provide{domainName}Api(config)` is
+   * called in the providers of a component or route: provide such configurations in the application's root injector.
+   * An endpoint function whose name is a reserved word gets a `_` suffix, e.g. `delete_`.
+   * @default 'classes'
+   */
+  clientStyle: 'classes' | 'functions-and-classes' | 'functions';
+
+  /**
    * How the services should be provided in the Angular application.
    * - `root` - provides all the services using `Injectable({ providedIn: 'root' })`
    * - `provide-fn` - generates a function `provideApiClients` that provides the services
@@ -141,6 +159,13 @@ export type TypeScriptAngularServicesGeneratorConfig = TypeScriptGeneratorConfig
   responseModelsIndexFile: Nullable<string>;
 
   /**
+   * The directory where the endpoint functions are saved, one subdirectory per service. The path is relative to the
+   * output directory. Only used if `clientStyle` is not `classes`.
+   * @default 'operations'
+   */
+  operationsDir: string;
+
+  /**
    * The directory where the utilies should be saved. The path is relative to the output directory.
    * @default 'utils'
    */
@@ -156,6 +181,7 @@ export const defaultTypeScriptAngularServicesGeneratorConfig: DefaultGenerationP
   {
     ...defaultTypeScriptGeneratorConfig,
 
+    clientStyle: 'classes',
     provideKind: 'provide-fn',
     domainName: undefined,
     strictResponseTypes: true,
@@ -180,6 +206,7 @@ export const defaultTypeScriptAngularServicesGeneratorConfig: DefaultGenerationP
     responseModelsDir: 'models/responses',
     responseModelFileNameCasing: { casing: 'kebab', suffix: '-responses.model' },
     responseModelsIndexFile: 'responses.ts',
+    operationsDir: 'operations',
     utilsDir: 'utils',
   };
 
@@ -240,15 +267,28 @@ export type TypeScriptAngularServicesGeneratorOutput = {
 
 /**
  * The result of generating a single Angular service. `component` is the name of the service class, and `filePath` is
- * the file it is written to.
+ * the file it is written to. Both are `undefined` if `clientStyle` is `functions`, which generates no service class.
  */
-export type TypeScriptAngularServiceGeneratorOutput = TypeScriptExportOutput & {
+export type TypeScriptAngularServiceGeneratorOutput = (
+  | TypeScriptExportOutput
+  | { component?: undefined; filePath?: undefined }
+) & {
   /**
    * The response models of the service, keyed by the ID of their endpoint (`ApiEndpoint['id']`).
    */
   responseModels: {
     /**
      * The export of the response model for the endpoint with the given ID.
+     */
+    [operationId: string]: TypeScriptExportOutput;
+  };
+  /**
+   * The endpoint functions of the service, keyed by the ID of their endpoint (`ApiEndpoint['id']`). Empty if
+   * `clientStyle` is `classes`.
+   */
+  operations?: {
+    /**
+     * The export of the function for the endpoint with the given ID.
      */
     [operationId: string]: TypeScriptExportOutput;
   };

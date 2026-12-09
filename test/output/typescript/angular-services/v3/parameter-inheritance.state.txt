@@ -52,6 +52,7 @@
         __source__: 'tag:Inheritance',
         component: 'InheritanceService',
         filePath: '<output>/services/inheritance.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'InheritsParamsApiResponse',

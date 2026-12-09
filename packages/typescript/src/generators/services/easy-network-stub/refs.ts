@@ -21,6 +21,7 @@ export function getReferenceFactories(options: TypeScriptEasyNetworkStubsGenerat
   easyNetworkStubBase: ts.ModuleReferenceFactory;
   easyNetworkStubGroup: ts.GenericModuleReferenceFactory<2>;
   createEasyNetworkStubGroup: ts.GenericModuleReferenceFactory<2>;
+  createStandaloneEasyNetworkStubGroup: ts.GenericModuleReferenceFactory<1>;
   stubHandle: ts.ModuleReferenceFactory;
 } {
   const utilsDirPath = resolve(options.outputDir, options.utilsDir);
@@ -49,6 +50,10 @@ export function getReferenceFactories(options: TypeScriptEasyNetworkStubsGenerat
       importType: 'type-import',
     }),
     createEasyNetworkStubGroup: ts.reference.genericFactory<2>('createEasyNetworkStubGroup', easyNetworkStubUtilsPath),
+    createStandaloneEasyNetworkStubGroup: ts.reference.genericFactory<1>(
+      'createStandaloneEasyNetworkStubGroup',
+      easyNetworkStubUtilsPath,
+    ),
     stubHandle: ts.reference.factory('StubHandle', 'easy-network-stub', { importType: 'type-import' }),
   };
 }

@@ -222,6 +222,7 @@
         __source__: 'tag:Deprecation',
         component: 'DeprecationService',
         filePath: '<output>/services/deprecation.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'DeprecatedOpApiResponse',

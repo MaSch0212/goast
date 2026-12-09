@@ -127,7 +127,8 @@
       'service-1': {
         __source__: 'tag:Parameters',
         component: 'ParametersStubs',
-        filePath: '<output>/stubs/parameters.stubs.ts'
+        filePath: '<output>/stubs/parameters.stubs.ts',
+        operations: {}
       }
     }
   }

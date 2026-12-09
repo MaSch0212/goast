@@ -107,6 +107,7 @@
         __source__: 'tag:Headers',
         component: 'HeadersService',
         filePath: '<output>/services/headers.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'SingleHeaderApiResponse',

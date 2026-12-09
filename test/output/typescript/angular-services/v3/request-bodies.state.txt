@@ -214,6 +214,7 @@
         __source__: 'tag:Bodies',
         component: 'BodiesService',
         filePath: '<output>/services/bodies.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'JsonBodyApiResponse',

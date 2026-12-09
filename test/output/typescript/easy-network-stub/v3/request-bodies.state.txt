@@ -209,7 +209,8 @@
       'service-1': {
         __source__: 'tag:Bodies',
         component: 'BodiesStubs',
-        filePath: '<output>/stubs/bodies.stubs.ts'
+        filePath: '<output>/stubs/bodies.stubs.ts',
+        operations: {}
       }
     }
   }

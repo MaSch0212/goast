@@ -47,7 +47,8 @@
       'service-1': {
         __source__: 'tag:Inheritance',
         component: 'InheritanceStubs',
-        filePath: '<output>/stubs/inheritance.stubs.ts'
+        filePath: '<output>/stubs/inheritance.stubs.ts',
+        operations: {}
       }
     }
   }

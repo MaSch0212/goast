@@ -6,22 +6,26 @@
       'service-1': {
         __source__: '<root>/test/specs/v3/tags-and-servers.yml#/tags/0',
         component: 'AlphaStubs',
-        filePath: '<output>/stubs/alpha.stubs.ts'
+        filePath: '<output>/stubs/alpha.stubs.ts',
+        operations: {}
       },
       'service-2': {
         __source__: 'tag:service-2',
         component: 'Service2Stubs',
-        filePath: '<output>/stubs/service-2.stubs.ts'
+        filePath: '<output>/stubs/service-2.stubs.ts',
+        operations: {}
       },
       'service-3': {
         __source__: 'tag:Beta',
         component: 'BetaStubs',
-        filePath: '<output>/stubs/beta.stubs.ts'
+        filePath: '<output>/stubs/beta.stubs.ts',
+        operations: {}
       },
       'service-4': {
         __source__: 'tag:Tag With Space',
         component: 'TagWithSpaceStubs',
-        filePath: '<output>/stubs/tag-with-space.stubs.ts'
+        filePath: '<output>/stubs/tag-with-space.stubs.ts',
+        operations: {}
       }
     }
   }

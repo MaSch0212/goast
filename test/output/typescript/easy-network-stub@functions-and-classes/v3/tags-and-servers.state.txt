@@ -1,0 +1,133 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {},
+    stubs: {
+      'service-1': {
+        __source__: '<root>/test/specs/v3/tags-and-servers.yml#/tags/0',
+        component: 'AlphaStubs',
+        filePath: '<output>/stubs/alpha.stubs.ts',
+        operations: {
+          'endpoint-2': [
+            {
+              component: 'stubOneTag',
+              filePath: '<output>/stubs/alpha/one-tag.stubs.ts'
+            },
+            {
+              component: 'oneTagRequests',
+              filePath: '<output>/stubs/alpha/one-tag.stubs.ts'
+            },
+            {
+              component: 'clearOneTagRequests',
+              filePath: '<output>/stubs/alpha/one-tag.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubTwoTags',
+              filePath: '<output>/stubs/alpha/two-tags.stubs.ts'
+            },
+            {
+              component: 'twoTagsRequests',
+              filePath: '<output>/stubs/alpha/two-tags.stubs.ts'
+            },
+            {
+              component: 'clearTwoTagsRequests',
+              filePath: '<output>/stubs/alpha/two-tags.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubSharedTag',
+              filePath: '<output>/stubs/alpha/shared-tag.stubs.ts'
+            },
+            {
+              component: 'sharedTagRequests',
+              filePath: '<output>/stubs/alpha/shared-tag.stubs.ts'
+            },
+            {
+              component: 'clearSharedTagRequests',
+              filePath: '<output>/stubs/alpha/shared-tag.stubs.ts'
+            }
+          ]
+        }
+      },
+      'service-2': {
+        __source__: 'tag:service-2',
+        component: 'Service2Stubs',
+        filePath: '<output>/stubs/service-2.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubUntagged',
+              filePath: '<output>/stubs/service-2/untagged.stubs.ts'
+            },
+            {
+              component: 'untaggedRequests',
+              filePath: '<output>/stubs/service-2/untagged.stubs.ts'
+            },
+            {
+              component: 'clearUntaggedRequests',
+              filePath: '<output>/stubs/service-2/untagged.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubPathServer',
+              filePath: '<output>/stubs/service-2/path-server.stubs.ts'
+            },
+            {
+              component: 'pathServerRequests',
+              filePath: '<output>/stubs/service-2/path-server.stubs.ts'
+            },
+            {
+              component: 'clearPathServerRequests',
+              filePath: '<output>/stubs/service-2/path-server.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubOpServer',
+              filePath: '<output>/stubs/service-2/op-server.stubs.ts'
+            },
+            {
+              component: 'opServerRequests',
+              filePath: '<output>/stubs/service-2/op-server.stubs.ts'
+            },
+            {
+              component: 'clearOpServerRequests',
+              filePath: '<output>/stubs/service-2/op-server.stubs.ts'
+            }
+          ]
+        }
+      },
+      'service-3': {
+        __source__: 'tag:Beta',
+        component: 'BetaStubs',
+        filePath: '<output>/stubs/beta.stubs.ts',
+        operations: {}
+      },
+      'service-4': {
+        __source__: 'tag:Tag With Space',
+        component: 'TagWithSpaceStubs',
+        filePath: '<output>/stubs/tag-with-space.stubs.ts',
+        operations: {
+          'endpoint-7': [
+            {
+              component: 'stubTagWithSpace',
+              filePath: '<output>/stubs/tag-with-space/tag-with-space.stubs.ts'
+            },
+            {
+              component: 'tagWithSpaceRequests',
+              filePath: '<output>/stubs/tag-with-space/tag-with-space.stubs.ts'
+            },
+            {
+              component: 'clearTagWithSpaceRequests',
+              filePath: '<output>/stubs/tag-with-space/tag-with-space.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

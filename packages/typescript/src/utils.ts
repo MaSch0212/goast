@@ -53,6 +53,67 @@ export function toTypeScriptPropertyName(value: string, useSingleQuotes: boolean
   return useSingleQuotes ? doubleQuotedToSingleQuoted(JSON.stringify(value)) : JSON.stringify(value);
 }
 
+const reservedWords = new Set([
+  'arguments',
+  'await',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'debugger',
+  'default',
+  'delete',
+  'do',
+  'else',
+  'enum',
+  'eval',
+  'export',
+  'extends',
+  'false',
+  'finally',
+  'for',
+  'function',
+  'if',
+  'implements',
+  'import',
+  'in',
+  'instanceof',
+  'interface',
+  'let',
+  'new',
+  'null',
+  'package',
+  'private',
+  'protected',
+  'public',
+  'return',
+  'static',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'try',
+  'typeof',
+  'var',
+  'void',
+  'while',
+  'with',
+  'yield',
+]);
+
+/**
+ * Makes a name usable as a top-level identifier, such as a function name, in a strict-mode module. A reserved word
+ * gets a `_` suffix, and any other name is returned as it is.
+ * @param name The identifier to check.
+ * @returns The name, with a `_` suffix if it is a reserved word.
+ */
+export function toTypeScriptIdentifier(name: string): string {
+  return reservedWords.has(name) ? `${name}_` : name;
+}
+
 /**
  * Gets the module path that a file at `from` uses to import the file at `to`. The path is relative to the directory of
  * `from`, uses forward slashes, and is transformed with `transformer`.

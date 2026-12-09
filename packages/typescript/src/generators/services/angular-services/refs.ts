@@ -11,7 +11,7 @@ import type { TypeScriptAngularServicesGeneratorConfig } from './models.ts';
  *
  * The references point into `{outputDir}/{utilsDir}`. `abortablePromise` and `waitForResponse` are exported by
  * `angular-service.utils.ts`, `requestBuilder` by `request-builder.ts`, and `apiConfiguration`, `apiBaseService`,
- * `httpStatusCode` and `provide` by the files that the services generator writes.
+ * `httpStatusCode`, `provide`, `apiClient`, `injectApiClient` and `createApiClient` by the files that the services generator writes.
  *
  * @param options The services generator configuration. It determines the names and the location of the references.
  * @returns The reference factories, keyed by the name of the referenced component.
@@ -26,6 +26,9 @@ export function getReferenceFactories(options: TypeScriptAngularServicesGenerato
   apiBaseService: ts.ModuleReferenceFactory;
   httpStatusCode: ts.ModuleReferenceFactory;
   provide: ts.ModuleReferenceFactory;
+  apiClient: ts.ModuleReferenceFactory;
+  injectApiClient: ts.ModuleReferenceFactory;
+  createApiClient: ts.ModuleReferenceFactory;
 } {
   const utilsDirPath = resolve(options.outputDir, options.utilsDir);
   return {
@@ -60,6 +63,21 @@ export function getReferenceFactories(options: TypeScriptAngularServicesGenerato
     provide: ts.reference.factory(
       toCasing(`provide_${options.domainName ?? ''}_Api`, options.functionNameCasing),
       join(utilsDirPath, 'provide.ts'),
+    ),
+
+    // api-client.ts - generated in angular-services-generator.ts
+    apiClient: ts.reference.factory(
+      toCasing(`${options.domainName ?? ''}ApiClient`, options.typeNameCasing),
+      join(utilsDirPath, 'api-client.ts'),
+      { importType: 'type-import' },
+    ),
+    injectApiClient: ts.reference.factory(
+      toCasing(`inject_${options.domainName ?? ''}_ApiClient`, options.functionNameCasing),
+      join(utilsDirPath, 'api-client.ts'),
+    ),
+    createApiClient: ts.reference.factory(
+      toCasing(`create_${options.domainName ?? ''}_ApiClient`, options.functionNameCasing),
+      join(utilsDirPath, 'api-client.ts'),
     ),
   };
 }

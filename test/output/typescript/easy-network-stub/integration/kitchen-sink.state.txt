@@ -604,22 +604,26 @@
       'service-1': {
         __source__: 'tag:Pets',
         component: 'PetsStubs',
-        filePath: '<output>/stubs/pets.stubs.ts'
+        filePath: '<output>/stubs/pets.stubs.ts',
+        operations: {}
       },
       'service-2': {
         __source__: 'tag:Widgets',
         component: 'WidgetsStubs',
-        filePath: '<output>/stubs/widgets.stubs.ts'
+        filePath: '<output>/stubs/widgets.stubs.ts',
+        operations: {}
       },
       'service-3': {
         __source__: 'tag:Blobs',
         component: 'BlobsStubs',
-        filePath: '<output>/stubs/blobs.stubs.ts'
+        filePath: '<output>/stubs/blobs.stubs.ts',
+        operations: {}
       },
       'service-4': {
         __source__: 'tag:Params',
         component: 'ParamsStubs',
-        filePath: '<output>/stubs/params.stubs.ts'
+        filePath: '<output>/stubs/params.stubs.ts',
+        operations: {}
       }
     }
   }

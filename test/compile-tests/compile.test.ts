@@ -31,7 +31,13 @@ const enabled = (process.env.GOAST_COMPILE ?? '') !== '';
 const HOST_TS_PROFILES = ['models', 'fetch-clients'] as const;
 
 /** TypeScript profiles that pull in npm packages, so they are checked in the `node` container. */
-const CONTAINER_TS_PROFILES = ['angular-services', 'k6-clients', 'easy-network-stub'] as const;
+const CONTAINER_TS_PROFILES = [
+  'angular-services',
+  'angular-services@functions-and-classes',
+  'k6-clients',
+  'easy-network-stub',
+  'easy-network-stub@functions-and-classes',
+] as const;
 
 /**
  * Every Kotlin profile in the corpus, all compiled in one Gradle build.

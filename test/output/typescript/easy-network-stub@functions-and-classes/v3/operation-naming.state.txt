@@ -1,0 +1,214 @@
+{
+  typescript: {
+    indexFiles: { models: '<output>/models.ts', stubs: '<output>/stubs.ts' },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/put/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/delete/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/patch/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/sub-items/{subId}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/sub-items/{subId}/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      }
+    },
+    stubs: {
+      'service-1': {
+        __source__: 'tag:Naming',
+        component: 'NamingStubs',
+        filePath: '<output>/stubs/naming.stubs.ts',
+        operations: {
+          'endpoint-1': [
+            {
+              component: 'stubGetItems',
+              filePath: '<output>/stubs/naming/get-items.stubs.ts'
+            },
+            {
+              component: 'getItemsRequests',
+              filePath: '<output>/stubs/naming/get-items.stubs.ts'
+            },
+            {
+              component: 'clearGetItemsRequests',
+              filePath: '<output>/stubs/naming/get-items.stubs.ts'
+            }
+          ],
+          'endpoint-10': [
+            {
+              component: 'stubGet',
+              filePath: '<output>/stubs/naming/get.stubs.ts'
+            },
+            {
+              component: 'getRequests',
+              filePath: '<output>/stubs/naming/get.stubs.ts'
+            },
+            {
+              component: 'clearGetRequests',
+              filePath: '<output>/stubs/naming/get.stubs.ts'
+            }
+          ],
+          'endpoint-11': [
+            {
+              component: 'stubGetABCDE',
+              filePath: '<output>/stubs/naming/get-a-b-c-d-e.stubs.ts'
+            },
+            {
+              component: 'getABCDERequests',
+              filePath: '<output>/stubs/naming/get-a-b-c-d-e.stubs.ts'
+            },
+            {
+              component: 'clearGetABCDERequests',
+              filePath: '<output>/stubs/naming/get-a-b-c-d-e.stubs.ts'
+            }
+          ],
+          'endpoint-12': [
+            {
+              component: 'stubGetWithSummary',
+              filePath: '<output>/stubs/naming/get-with-summary.stubs.ts'
+            },
+            {
+              component: 'getWithSummaryRequests',
+              filePath: '<output>/stubs/naming/get-with-summary.stubs.ts'
+            },
+            {
+              component: 'clearGetWithSummaryRequests',
+              filePath: '<output>/stubs/naming/get-with-summary.stubs.ts'
+            }
+          ],
+          'endpoint-2': [
+            {
+              component: 'stubPostItems',
+              filePath: '<output>/stubs/naming/post-items.stubs.ts'
+            },
+            {
+              component: 'postItemsRequests',
+              filePath: '<output>/stubs/naming/post-items.stubs.ts'
+            },
+            {
+              component: 'clearPostItemsRequests',
+              filePath: '<output>/stubs/naming/post-items.stubs.ts'
+            }
+          ],
+          'endpoint-3': [
+            {
+              component: 'stubOptionsItems',
+              filePath: '<output>/stubs/naming/options-items.stubs.ts'
+            },
+            {
+              component: 'optionsItemsRequests',
+              filePath: '<output>/stubs/naming/options-items.stubs.ts'
+            },
+            {
+              component: 'clearOptionsItemsRequests',
+              filePath: '<output>/stubs/naming/options-items.stubs.ts'
+            }
+          ],
+          'endpoint-4': [
+            {
+              component: 'stubHeadItems',
+              filePath: '<output>/stubs/naming/head-items.stubs.ts'
+            },
+            {
+              component: 'headItemsRequests',
+              filePath: '<output>/stubs/naming/head-items.stubs.ts'
+            },
+            {
+              component: 'clearHeadItemsRequests',
+              filePath: '<output>/stubs/naming/head-items.stubs.ts'
+            }
+          ],
+          'endpoint-5': [
+            {
+              component: 'stubGetItemsId',
+              filePath: '<output>/stubs/naming/get-items-id.stubs.ts'
+            },
+            {
+              component: 'getItemsIdRequests',
+              filePath: '<output>/stubs/naming/get-items-id.stubs.ts'
+            },
+            {
+              component: 'clearGetItemsIdRequests',
+              filePath: '<output>/stubs/naming/get-items-id.stubs.ts'
+            }
+          ],
+          'endpoint-6': [
+            {
+              component: 'stubPutItemsId',
+              filePath: '<output>/stubs/naming/put-items-id.stubs.ts'
+            },
+            {
+              component: 'putItemsIdRequests',
+              filePath: '<output>/stubs/naming/put-items-id.stubs.ts'
+            },
+            {
+              component: 'clearPutItemsIdRequests',
+              filePath: '<output>/stubs/naming/put-items-id.stubs.ts'
+            }
+          ],
+          'endpoint-7': [
+            {
+              component: 'stubDeleteItemsId',
+              filePath: '<output>/stubs/naming/delete-items-id.stubs.ts'
+            },
+            {
+              component: 'deleteItemsIdRequests',
+              filePath: '<output>/stubs/naming/delete-items-id.stubs.ts'
+            },
+            {
+              component: 'clearDeleteItemsIdRequests',
+              filePath: '<output>/stubs/naming/delete-items-id.stubs.ts'
+            }
+          ],
+          'endpoint-8': [
+            {
+              component: 'stubPatchItemsId',
+              filePath: '<output>/stubs/naming/patch-items-id.stubs.ts'
+            },
+            {
+              component: 'patchItemsIdRequests',
+              filePath: '<output>/stubs/naming/patch-items-id.stubs.ts'
+            },
+            {
+              component: 'clearPatchItemsIdRequests',
+              filePath: '<output>/stubs/naming/patch-items-id.stubs.ts'
+            }
+          ],
+          'endpoint-9': [
+            {
+              component: 'stubGetItemsIdSubItemsSubId',
+              filePath: '<output>/stubs/naming/get-items-id-sub-items-sub-id.stubs.ts'
+            },
+            {
+              component: 'getItemsIdSubItemsSubIdRequests',
+              filePath: '<output>/stubs/naming/get-items-id-sub-items-sub-id.stubs.ts'
+            },
+            {
+              component: 'clearGetItemsIdSubItemsSubIdRequests',
+              filePath: '<output>/stubs/naming/get-items-id-sub-items-sub-id.stubs.ts'
+            }
+          ]
+        }
+      }
+    }
+  }
+}

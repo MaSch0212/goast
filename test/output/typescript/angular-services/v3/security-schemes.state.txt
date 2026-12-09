@@ -11,6 +11,7 @@
         __source__: 'tag:service-1',
         component: 'Service1Service',
         filePath: '<output>/services/service-1.service.ts',
+        operations: {},
         responseModels: {
           'endpoint-1': {
             component: 'InheritsSecurityApiResponse',

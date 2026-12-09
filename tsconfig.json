@@ -9,6 +9,8 @@
     "**/node_modules",
     "**/dist",
     "**/assets",
+    // Imports the stubs asset, which needs `easy-network-stub` types that only the Docker image has.
+    "packages/typescript/src/generators/services/easy-network-stub/easy-network-stub.utils.test.ts",
     "npm",
     "test/output",
     "test/compile",

@@ -1,0 +1,148 @@
+{
+  typescript: {
+    indexFiles: {
+      models: '<output>/models.ts',
+      responseModels: '<output>/responses.ts',
+      services: '<output>/services.ts'
+    },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/put/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/delete/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/patch/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/sub-items/{subId}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/operation-naming.yml#/paths//items/{id}/sub-items/{subId}/get/parameters/1/schema',
+        component: 'string',
+        imports: []
+      }
+    },
+    services: {
+      'service-1': {
+        __source__: 'tag:Naming',
+        component: 'NamingService',
+        filePath: '<output>/services/naming.service.ts',
+        operations: {
+          'endpoint-1': {
+            component: 'getItems',
+            filePath: '<output>/operations/naming/get-items.ts'
+          },
+          'endpoint-10': {
+            component: 'get',
+            filePath: '<output>/operations/naming/get.ts'
+          },
+          'endpoint-11': {
+            component: 'getABCDE',
+            filePath: '<output>/operations/naming/get-a-b-c-d-e.ts'
+          },
+          'endpoint-12': {
+            component: 'getWithSummary',
+            filePath: '<output>/operations/naming/get-with-summary.ts'
+          },
+          'endpoint-2': {
+            component: 'postItems',
+            filePath: '<output>/operations/naming/post-items.ts'
+          },
+          'endpoint-3': {
+            component: 'optionsItems',
+            filePath: '<output>/operations/naming/options-items.ts'
+          },
+          'endpoint-4': {
+            component: 'headItems',
+            filePath: '<output>/operations/naming/head-items.ts'
+          },
+          'endpoint-5': {
+            component: 'getItemsId',
+            filePath: '<output>/operations/naming/get-items-id.ts'
+          },
+          'endpoint-6': {
+            component: 'putItemsId',
+            filePath: '<output>/operations/naming/put-items-id.ts'
+          },
+          'endpoint-7': {
+            component: 'deleteItemsId',
+            filePath: '<output>/operations/naming/delete-items-id.ts'
+          },
+          'endpoint-8': {
+            component: 'patchItemsId',
+            filePath: '<output>/operations/naming/patch-items-id.ts'
+          },
+          'endpoint-9': {
+            component: 'getItemsIdSubItemsSubId',
+            filePath: '<output>/operations/naming/get-items-id-sub-items-sub-id.ts'
+          }
+        },
+        responseModels: {
+          'endpoint-1': {
+            component: 'GetItemsApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-10': {
+            component: 'GetApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-11': {
+            component: 'GetAbcdeApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-12': {
+            component: 'GetWithSummaryApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-2': {
+            component: 'PostItemsApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-3': {
+            component: 'OptionsItemsApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-4': {
+            component: 'HeadItemsApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-5': {
+            component: 'GetItemsIdApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-6': {
+            component: 'PutItemsIdApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-7': {
+            component: 'DeleteItemsIdApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-8': {
+            component: 'PatchItemsIdApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          },
+          'endpoint-9': {
+            component: 'GetItemsIdSubItemsSubIdApiResponse',
+            filePath: '<output>/models/responses/naming-responses.model.ts'
+          }
+        }
+      }
+    }
+  }
+}

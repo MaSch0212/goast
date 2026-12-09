@@ -236,7 +236,8 @@
       'service-1': {
         __source__: 'tag:Resources',
         component: 'ResourcesStubs',
-        filePath: '<output>/stubs/resources.stubs.ts'
+        filePath: '<output>/stubs/resources.stubs.ts',
+        operations: {}
       }
     }
   }
