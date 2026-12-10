@@ -24,6 +24,7 @@ export async function discoverCompileUnits(
   for (const profile of profiles) {
     for (const spec of specs) {
       if (profile.versions !== 'all' && !profile.versions.includes(spec.versionDir)) continue;
+      if (profile.specs && !profile.specs.includes(spec.name)) continue;
 
       const treeDir = join(root, profile.language, profile.name, spec.versionDir, spec.name);
       if (!(await hasFiles(treeDir))) continue;

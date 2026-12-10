@@ -30,12 +30,16 @@ export type Profile = {
   language: 'csharp' | 'go' | 'kotlin' | 'typescript';
   /** Corpus versions this profile runs against. */
   versions: 'all' | SpecVersionDir[];
+  /** The specs (by name) of those versions this profile runs against, for a config that only fits them. All when omitted. */
+  specs?: string[];
   /** Chains the generators and config this profile represents. */
   configure: (generator: OpenApiGenerator) => any;
 };
 
 /** `__test__` makes the generators stamp `__source__` provenance into their returned state. */
 const base = { __test__: true } as any;
+
+const typeMappings = { ...base, typeMappings: { ProblemDetail: 'Microsoft.AspNetCore.Mvc.ProblemDetails' } };
 
 const kotlin = (springBootVersion: 3 | 4) => ({ ...base, springBootVersion }) as any;
 
@@ -117,6 +121,35 @@ export const profiles: Profile[] = [
     language: 'csharp',
     versions: 'all',
     configure: (g) => g.useType(CSharpModelsGenerator, base).useType(CSharpMinimalApisGenerator, base),
+  },
+  // typeMappings names schemas of one spec, and a key that matches no schema is an error.
+  {
+    name: 'http-clients@type-mappings',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['type-mappings'],
+    configure: (g) => g.useType(CSharpModelsGenerator, typeMappings).useType(CSharpHttpClientsGenerator, base),
+  },
+  {
+    name: 'controllers@type-mappings',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['type-mappings'],
+    configure: (g) => g.useType(CSharpModelsGenerator, typeMappings).useType(CSharpControllersGenerator, base),
+  },
+  {
+    name: 'fastendpoints@type-mappings',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['type-mappings'],
+    configure: (g) => g.useType(CSharpModelsGenerator, typeMappings).useType(CSharpFastEndpointsGenerator, base),
+  },
+  {
+    name: 'minimal-apis@type-mappings',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['type-mappings'],
+    configure: (g) => g.useType(CSharpModelsGenerator, typeMappings).useType(CSharpMinimalApisGenerator, base),
   },
 
   // TypeScript.

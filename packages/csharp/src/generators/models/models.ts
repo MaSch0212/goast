@@ -53,6 +53,26 @@ export type CSharpModelsGeneratorConfig = CSharpGeneratorConfig & {
    * @default true
    */
   addDataAnnotations: boolean;
+
+  /**
+   * Schemas that stand for an existing type instead of a generated one, keyed by their name under
+   * `components/schemas` (`definitions` in Swagger 2.0). No file is written for a mapped schema, and every reference to
+   * it (properties, array items, dictionary values and the bodies of the services generators) uses the existing type.
+   *
+   * A value is a fully qualified type name (`'Microsoft.AspNetCore.Mvc.ProblemDetails'`), which the generated code
+   * writes as `global::Microsoft.AspNetCore.Mvc.ProblemDetails`, so it cannot clash with a type of the same name in
+   * another imported namespace. A `cs.Reference` is written as given, with a `using` for its namespace, for a type a
+   * name cannot express, such as a generic type.
+   *
+   * - The mapping is never inferred: the existing type must match the schema on the wire.
+   * - When several specification files define a schema of the same name, the mapping applies to all of them.
+   * - Inline schemas have no component name and cannot be mapped.
+   * - A key that names no component schema is an error, as is a name without a namespace.
+   *
+   * @example { ProblemDetail: 'Microsoft.AspNetCore.Mvc.ProblemDetails' }
+   * @default {}
+   */
+  typeMappings: Readonly<Record<string, string | cs.Reference<SourceBuilder>>>;
 };
 
 export const defaultCSharpModelsGeneratorConfig: DefaultGenerationProviderConfig<CSharpModelsGeneratorConfig> = {
@@ -64,6 +84,7 @@ export const defaultCSharpModelsGeneratorConfig: DefaultGenerationProviderConfig
   oneOfBehavior: 'treat-as-any-of',
   emptyObjectTypeBehavior: 'generate-empty-class',
   addDataAnnotations: true,
+  typeMappings: {},
 };
 
 export type CSharpModelsGeneratorInput = {};

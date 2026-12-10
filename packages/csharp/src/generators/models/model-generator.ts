@@ -5,6 +5,7 @@ import {
   type AppendValueGroup,
   appendValueGroup,
   builderTemplate as s,
+  createOverwriteProxy,
   DEFAULT_IGNORED_SCHEMA_PROPERTIES,
   getSchemaReference,
   getSourceDisplayName,
@@ -26,6 +27,7 @@ import {
 import { CSharpFileGenerator } from '../file-generator.ts';
 import type { DefaultCSharpModelGeneratorArgs as Args } from './index.ts';
 import type { CSharpModelGeneratorContext, CSharpModelGeneratorOutput } from './models.ts';
+import { getMappedType } from './type-mappings.ts';
 
 type Context = CSharpModelGeneratorContext;
 type Output = CSharpModelGeneratorOutput;
@@ -77,6 +79,12 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
     }
 
     const schemaReference = getSchemaReference(ctx.schema, DEFAULT_IGNORED_SCHEMA_PROPERTIES);
+    const mappedType = this.getMappedType(ctx, { schema: schemaReference });
+    if (mappedType) {
+      // An existing type stands for the schema (`typeMappings`), so no model is written for it.
+      return { type: mappedType };
+    }
+
     if (schemaReference !== ctx.schema) {
       const typeName = this.getDeclarationTypeName(ctx, { schema: schemaReference });
       const namespace = this.getNamespace(ctx, { schema: schemaReference });
@@ -302,6 +310,11 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
 
   protected getGeneratedType(ctx: Context, args: Args.GetGeneratedType): cs.Reference<SourceBuilder> | null {
     const schema = getSchemaReference(args.schema, DEFAULT_IGNORED_SCHEMA_PROPERTIES);
+    const mappedType = this.getMappedType(ctx, { schema });
+    if (mappedType) {
+      const nullable = args.nullable ?? schema.nullable;
+      return mappedType.nullable === nullable ? mappedType : createOverwriteProxy(mappedType, { nullable });
+    }
     if (this.shouldGenerateTypeDeclaration(ctx, { schema })) {
       return cs.reference(this.getDeclarationTypeName(ctx, { schema }), this.getNamespace(ctx, { schema }), {
         nullable: args.nullable ?? schema.nullable,
@@ -840,8 +853,18 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
     return (schema.enum ?? []).filter((x) => x !== null && x !== undefined);
   }
 
+  /** The existing type the `typeMappings` option maps a schema to, or `undefined` when a model stands for it. */
+  protected getMappedType(ctx: Context, args: Args.GetMappedType): cs.Reference<SourceBuilder> | undefined {
+    return getMappedType(ctx.config.typeMappings, args.schema);
+  }
+
   protected shouldGenerateTypeDeclaration(ctx: Context, args: Args.ShouldGenerateTypeDeclaration): boolean {
     let { schema } = args;
+
+    // A mapped schema is an existing type: nothing is declared for it, and nothing derives from it.
+    if (this.getMappedType(ctx, { schema })) {
+      return false;
+    }
 
     // All enum types that C# can express should have its own type declaration
     if (this.isDeclarableEnum(schema)) {

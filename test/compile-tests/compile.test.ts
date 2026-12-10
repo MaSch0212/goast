@@ -99,6 +99,10 @@ const CSHARP_PROFILES = [
   'fastendpoints',
   'minimal-apis',
   'http-clients',
+  'http-clients@type-mappings',
+  'controllers@type-mappings',
+  'fastendpoints@type-mappings',
+  'minimal-apis@type-mappings',
 ] as const satisfies readonly string[];
 
 const specs = enabled ? await discoverSpecs() : [];

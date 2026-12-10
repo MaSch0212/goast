@@ -1,0 +1,244 @@
+{
+  typescript: {
+    clients: {
+      'service-1': {
+        __source__: 'tag:reports',
+        client: {
+          component: 'ReportsClient',
+          filePath: '<output>/clients/reports-client.ts'
+        }
+      }
+    },
+    indexFiles: {
+      clientInterfaces: '<output>/clients.ts',
+      clients: '<output>/clients.ts',
+      models: '<output>/models.ts'
+    },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/paths//reports/{id}/get/parameters/0/schema',
+        component: 'string',
+        imports: []
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail/properties/detail',
+        component: 'string',
+        imports: []
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail/properties/instance',
+        component: 'string',
+        imports: []
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/Report/properties/problems',
+        component: '(ProblemDetail)[]',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/Report/properties/problemsByCode',
+        component: '{\n  [key: string]: ProblemDetail;\n}',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/Report',
+        additionalExports: [],
+        component: 'Report',
+        filePath: '<output>/models/report.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/report.ts',
+            name: 'Report',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/Report',
+        additionalExports: [],
+        component: 'Report',
+        filePath: '<output>/models/report.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/report.ts',
+            name: 'Report',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/Report/properties/id',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail',
+        additionalExports: [],
+        component: 'ProblemDetail',
+        filePath: '<output>/models/problem-detail.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/problem-detail.ts',
+            name: 'ProblemDetail',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail/properties/type',
+        component: 'string',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail/properties/title',
+        component: 'string',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/type-mappings.yml#/components/schemas/ProblemDetail/properties/status',
+        component: 'number',
+        imports: []
+      }
+    }
+  }
+}

@@ -15,6 +15,7 @@ import {
   type CSharpModelsGeneratorInput,
   type CSharpModelsGeneratorOutput,
 } from './models.ts';
+import { validateTypeMappings } from './type-mappings.ts';
 
 type Input = CSharpModelsGeneratorInput;
 type Output = CSharpModelsGeneratorOutput;
@@ -49,6 +50,12 @@ export class CSharpModelsGenerator extends OpenApiSchemasGenerationProviderBase<
     config?: Partial<Config> | undefined,
   ): Context {
     return this.getProviderContext(context, config, defaultCSharpModelsGeneratorConfig);
+  }
+
+  protected override onGenerate(ctx: Context): Promise<Output> {
+    // Before any model is written, so a wrong mapping fails the run without leaving a partial output behind.
+    validateTypeMappings(ctx.config.typeMappings, ctx.data.schemas);
+    return super.onGenerate(ctx);
   }
 
   protected override generateSchema(ctx: Context, schema: ApiSchema): MaybePromise<SchemaOutput> {

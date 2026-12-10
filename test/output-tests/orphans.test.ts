@@ -12,6 +12,7 @@ describe('snapshot tree', () => {
     for (const profile of profiles) {
       for (const spec of specs) {
         if (profile.versions !== 'all' && !profile.versions.includes(spec.versionDir)) continue;
+        if (profile.specs && !profile.specs.includes(spec.name)) continue;
         const base = `${profile.language}/${profile.name}/${spec.versionDir}/${spec.name}`;
         claimed.push(base, `${base}.state.txt`, `${base}.error.txt`);
       }

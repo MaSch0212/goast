@@ -38,4 +38,5 @@ export type UnitRegistryEntry = {
   name: string;
   language: CompileLanguage;
   versions: 'all' | SpecVersionDir[];
+  specs?: string[];
 };

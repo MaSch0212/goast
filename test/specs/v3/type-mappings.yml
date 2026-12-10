@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Type mappings
+  version: 1.0.0
+  description: >-
+    A schema mapped to an existing type through the `typeMappings` option of the C# models generator: `ProblemDetail`
+    stands for an RFC 9457 problem. It is referenced as a response body, a request body, a property, array items and
+    dictionary values. Without a mapping it is generated like any other schema.
+paths:
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '404':
+          description: No report with this id.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /problems:
+    post:
+      operationId: recordProblem
+      tags: [reports]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProblemDetail'
+      responses:
+        '201':
+          description: The recorded problem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '400':
+          description: The problem is invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+components:
+  schemas:
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+    Report:
+      type: object
+      required:
+        - id
+        - problem
+      properties:
+        id:
+          type: string
+        problem:
+          $ref: '#/components/schemas/ProblemDetail'
+        lastProblem:
+          $ref: '#/components/schemas/ProblemDetail'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProblemDetail'
+        problemsByCode:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ProblemDetail'
