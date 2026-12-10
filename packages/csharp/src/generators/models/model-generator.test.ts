@@ -287,6 +287,18 @@ describe('DefaultCSharpModelGenerator', () => {
 
       expect(new TestModelGenerator().willDeclareType(dictionary, [dictionary])).toBe(false);
     });
+
+    it('does not declare a oneOf of a declared type and null, which is that type, nullable', () => {
+      const payload = createSchema('Payload', { properties: createProperties({ id: createString('id') }) });
+      const nullablePayload = createSchema('payload', {
+        kind: 'oneOf',
+        oneOf: [payload, createSchema('n', { kind: 'null' })],
+      });
+      const generator = new TestModelGenerator();
+
+      expect(generator.willDeclareType(nullablePayload, [payload, nullablePayload])).toBe(false);
+      expect(generator.renderType(nullablePayload, [payload, nullablePayload])).toBe('Payload?');
+    });
   });
 
   describe('getDeclarationTypeName', () => {

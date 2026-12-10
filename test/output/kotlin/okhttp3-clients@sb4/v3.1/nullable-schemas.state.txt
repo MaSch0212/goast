@@ -99,14 +99,38 @@
         }
       },
       'schema-17': {
-        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty',
         type: KtReference {
           classReference: false,
           generics: [],
           inject: {},
-          name: 'Any',
+          name: 'NullableRefProperty',
           nullable: false,
-          packageName: 'kotlin',
+          packageName: 'com.openapi.generated.model',
+          subReference: null
+        }
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPropertyPayload',
+          nullable: false,
+          packageName: 'com.openapi.generated.model',
+          subReference: null
+        }
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPayload',
+          nullable: false,
+          packageName: 'com.openapi.generated.model',
           subReference: null
         }
       },
@@ -119,6 +143,54 @@
           name: 'NullableRef',
           nullable: false,
           packageName: 'com.openapi.generated.model',
+          subReference: null
+        }
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPayload',
+          nullable: false,
+          packageName: 'com.openapi.generated.model',
+          subReference: null
+        }
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload/properties/id',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'String',
+          nullable: false,
+          packageName: 'kotlin',
+          subReference: null
+        }
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload/oneOf/1',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'Nothing',
+          nullable: true,
+          packageName: 'kotlin',
+          subReference: null
+        }
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        type: KtReference {
+          classReference: false,
+          generics: [],
+          inject: {},
+          name: 'Any',
+          nullable: false,
+          packageName: 'kotlin',
           subReference: null
         }
       },

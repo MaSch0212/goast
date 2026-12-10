@@ -72,6 +72,18 @@ components:
         - value
     NullOnly:
       type: 'null'
+    NullableRefProperty:
+      type: object
+      properties:
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/NullableRefPayload'
+            - type: 'null'
+    NullableRefPayload:
+      type: object
+      properties:
+        id:
+          type: string
     MultiType:
       type:
         - string

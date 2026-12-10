@@ -114,12 +114,77 @@
         }
       },
       'schema-17': {
-        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty',
+        fields: {
+          payload: {
+            name: 'Payload',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'NullableRefPayload',
+                packageName: 'api',
+                typeArguments: []
+              }
+            }
+          }
+        },
         type: GoReference {
-          importPath: null,
+          importPath: 'example.com/generated/api',
           inject: {},
-          name: 'any',
-          packageName: null,
+          name: 'NullableRefProperty',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload',
+        fields: {
+          id: {
+            name: 'ID',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'NullableRefPropertyPayload',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        fields: {
+          id: {
+            name: 'ID',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'NullableRefPayload',
+          packageName: 'api',
           typeArguments: []
         }
       },
@@ -131,6 +196,61 @@
           inject: {},
           name: 'NullableRef',
           packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        fields: {
+          id: {
+            name: 'ID',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'NullableRefPayload',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload/properties/id',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload/oneOf/1',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'any',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'any',
+          packageName: null,
           typeArguments: []
         }
       },
