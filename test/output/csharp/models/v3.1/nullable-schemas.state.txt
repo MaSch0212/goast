@@ -90,13 +90,35 @@
         }
       },
       'schema-17': {
-        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty',
         type: CsReference {
           arrayOf: null,
           generics: [],
           inject: {},
-          name: 'JsonElement',
-          namespace: 'System.Text.Json',
+          name: 'NullableRefProperty',
+          namespace: 'OpenApi.Generated.Models',
+          nullable: false
+        }
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPayload',
+          namespace: 'OpenApi.Generated.Models',
+          nullable: true
+        }
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPayload',
+          namespace: 'OpenApi.Generated.Models',
           nullable: false
         }
       },
@@ -108,6 +130,50 @@
           inject: {},
           name: 'NullableRef',
           namespace: 'OpenApi.Generated.Models',
+          nullable: false
+        }
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'NullableRefPayload',
+          namespace: 'OpenApi.Generated.Models',
+          nullable: false
+        }
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload/properties/id',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'string',
+          namespace: null,
+          nullable: false
+        }
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload/oneOf/1',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'object',
+          namespace: null,
+          nullable: true
+        }
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        type: CsReference {
+          arrayOf: null,
+          generics: [],
+          inject: {},
+          name: 'JsonElement',
+          namespace: 'System.Text.Json',
           nullable: false
         }
       },

@@ -88,15 +88,42 @@
         kind: 'type'
       },
       'schema-17': {
-        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty',
         additionalExports: [],
-        component: 'MultiType',
-        filePath: '<output>/models/multi-type.ts',
+        component: 'NullableRefProperty',
+        filePath: '<output>/models/nullable-ref-property.ts',
         imports: [
           {
             kind: 'file',
-            modulePath: '<output>/models/multi-type.ts',
-            name: 'MultiType',
+            modulePath: '<output>/models/nullable-ref-property.ts',
+            name: 'NullableRefProperty',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload',
+        component: '(NullableRefPayload) | (null)',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/nullable-ref-payload.ts',
+            name: 'NullableRefPayload',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        additionalExports: [],
+        component: 'NullableRefPayload',
+        filePath: '<output>/models/nullable-ref-payload.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/nullable-ref-payload.ts',
+            name: 'NullableRefPayload',
             type: 'type-import'
           }
         ],
@@ -112,6 +139,46 @@
             kind: 'file',
             modulePath: '<output>/models/nullable-ref.ts',
             name: 'NullableRef',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload',
+        additionalExports: [],
+        component: 'NullableRefPayload',
+        filePath: '<output>/models/nullable-ref-payload.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/nullable-ref-payload.ts',
+            name: 'NullableRefPayload',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefPayload/properties/id',
+        component: 'string',
+        imports: []
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/NullableRefProperty/properties/payload/oneOf/1',
+        component: 'null',
+        imports: []
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3.1/nullable-schemas.yml#/components/schemas/MultiType',
+        additionalExports: [],
+        component: 'MultiType',
+        filePath: '<output>/models/multi-type.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/multi-type.ts',
+            name: 'MultiType',
             type: 'type-import'
           }
         ],

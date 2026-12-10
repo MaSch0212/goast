@@ -619,6 +619,11 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
     if (schema.kind === 'multi-type') {
       return false;
     }
+
+    // A oneOf of a type and null is that type, nullable (see `getType`): it needs no declaration of its own.
+    if (schema.kind === 'oneOf' && schema.oneOf.length === 2 && schema.oneOf.some((x) => x.kind === 'null')) {
+      return false;
+    }
     schema = this.normalizeSchema(ctx, { schema });
     if (schema.kind === 'combined' || schema.kind === 'oneOf') {
       return false;
