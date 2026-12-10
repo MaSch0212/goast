@@ -406,7 +406,8 @@ export class DefaultCSharpControllerGenerator
         cancellationToken: 'cancellationToken',
         exception: exceptionRef,
         exceptionVariable,
-        onException: (variable) => `return StatusCode(${variable}.StatusCode, ${variable}.Message);`,
+        onException: (variable) =>
+          s<Builder>`return ${this.getActionResultReference(ctx)}.ForRequestError(${variable});`,
       });
 
       b.appendLine(s<Builder>`var ${resultVariable} = ${handlerCall};`);

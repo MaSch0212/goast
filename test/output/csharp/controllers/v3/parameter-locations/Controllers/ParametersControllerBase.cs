@@ -36,7 +36,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await TwoPathParamsAsync(idValue, subValue, cancellationToken);
@@ -74,7 +74,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await QueryParamsAsync(
@@ -144,7 +144,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await CookieParamsAsync(session, cancellationToken);
@@ -183,7 +183,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await MixedParamsAsync(
@@ -233,7 +233,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await DescribedParamsAsync(

@@ -69,7 +69,7 @@ public static class ParamsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.AllLocationsAsync(
@@ -109,7 +109,7 @@ public static class ParamsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.StyleMatrixAsync(
@@ -142,7 +142,7 @@ public static class ParamsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.PathStyleSimpleAsync(valuesValue, cancellationToken);
@@ -171,7 +171,7 @@ public static class ParamsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.GetEncodedAsync(valueValue, raw, cancellationToken);

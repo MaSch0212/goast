@@ -87,7 +87,7 @@ public static class ParametersApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.TwoPathParamsAsync(idValue, subValue, cancellationToken);
@@ -118,7 +118,7 @@ public static class ParametersApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.QueryParamsAsync(
@@ -171,7 +171,7 @@ public static class ParametersApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.CookieParamsAsync(session, cancellationToken);
@@ -204,7 +204,7 @@ public static class ParametersApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.MixedParamsAsync(
@@ -241,7 +241,7 @@ public static class ParametersApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.DescribedParamsAsync(

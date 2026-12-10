@@ -34,7 +34,7 @@ public abstract class Service1ControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetOwnerAsync(idValue, cancellationToken);
@@ -89,7 +89,7 @@ public abstract class Service1ControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await CreatePetAsync(body, cancellationToken);

@@ -32,7 +32,7 @@ public abstract class PathsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await OverlapTemplatedAsync(idValue, cancellationToken);
@@ -243,7 +243,7 @@ public abstract class PathsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await ParamOnlyPathAsync(idValue, cancellationToken);
@@ -284,7 +284,7 @@ public abstract class PathsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await ThreeParamsAsync(

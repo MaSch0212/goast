@@ -91,7 +91,7 @@ public static class PetsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.CreatePetAsync(body, cancellationToken);
@@ -120,7 +120,7 @@ public static class PetsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.GetPetAsync(idValue, cancellationToken);
@@ -149,7 +149,7 @@ public static class PetsApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.DeletePetAsync(idValue, cancellationToken);

@@ -149,7 +149,7 @@ public static class MultipartApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.NestedObjectPartAsync(metadataValue, cancellationToken);
@@ -177,7 +177,7 @@ public static class MultipartApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.RefPartAsync(payloadValue, cancellationToken);

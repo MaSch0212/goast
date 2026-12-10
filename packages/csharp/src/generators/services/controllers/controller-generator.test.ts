@@ -139,7 +139,7 @@ describe('DefaultCSharpControllerGenerator', () => {
           '    }',
           '    catch (ApiRequestException requestException)',
           '    {',
-          '        return StatusCode(requestException.StatusCode, requestException.Message);',
+          '        return ApiActionResult.ForRequestError(requestException);',
           '    }',
           '',
           '    var result = await GetWidgetAsync(idValue, xTrace, cancellationToken);',
@@ -197,7 +197,7 @@ describe('DefaultCSharpControllerGenerator', () => {
       expect(rendered).toContain(
         'body = (Pet)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(Pet), true, cancellationToken))!;',
       );
-      expect(rendered).toContain('return StatusCode(requestException.StatusCode, requestException.Message);');
+      expect(rendered).toContain('return ApiActionResult.ForRequestError(requestException);');
     });
 
     it('calls the handler directly when every parameter is bound natively', () => {

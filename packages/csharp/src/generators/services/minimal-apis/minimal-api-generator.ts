@@ -445,8 +445,7 @@ export class DefaultCSharpMinimalApiGenerator
         cancellationToken: 'cancellationToken',
         exception: exceptionRef,
         exceptionVariable,
-        onException: (variable) =>
-          s<Builder>`return ${aspNetCore.http.results()}.Text(${variable}.Message, statusCode: ${variable}.StatusCode);`,
+        onException: (variable) => s<Builder>`return ${this.getHttpResultReference(ctx)}.ForRequestError(${variable});`,
       });
 
       b.appendLine(s<Builder>`var ${resultVariable} = ${handlerCall};`);

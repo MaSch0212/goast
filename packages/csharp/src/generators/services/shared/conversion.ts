@@ -119,8 +119,15 @@ export function getResultArm(
  */
 export function buildResponseWrapperClass(
   name: string,
-  options: { doc: string; implements?: cs.Reference<Builder>; execute: AppendValue<Builder> },
+  options: {
+    doc: string;
+    implements?: cs.Reference<Builder>;
+    execute: AppendValue<Builder>;
+    /** The name of the generated `ApiRequestException`. */
+    exceptionName?: string;
+  },
 ): SupportClass {
+  const exception = options.exceptionName ?? 'ApiRequestException';
   const declaration = cs.class<Builder>(name, {
     doc: cs.doc(options.doc),
     accessModifier: 'public',
@@ -155,6 +162,16 @@ export function buildResponseWrapperClass(
         '    this.contentType = contentType;',
         '    this.body = body;',
         '    this.headers = headers;',
+        '}',
+      ].join('\n'),
+      [
+        '/// <summary>',
+        '/// The result for a request that cannot be bound: its status code, and the body <c>ApiRequestSupport.GetErrorBody</c>',
+        '/// supplies or the message of the exception as text.',
+        '/// </summary>',
+        `public static ${name} ForRequestError(${exception} exception)`,
+        '{',
+        `    return new ${name}(exception.StatusCode, null, exception);`,
         '}',
       ].join('\n'),
       options.execute,

@@ -33,7 +33,7 @@ public abstract class InheritanceControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await InheritsParamsAsync(idValue, common, cancellationToken);
@@ -70,7 +70,7 @@ public abstract class InheritanceControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await InheritsAndAddsAsync(
@@ -116,7 +116,7 @@ public abstract class InheritanceControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await OverridesParamAsync(idValue, common, cancellationToken);
@@ -155,7 +155,7 @@ public abstract class InheritanceControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await RefParamAsync(idValue, pageValue, cancellationToken);

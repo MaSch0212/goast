@@ -120,7 +120,7 @@ public abstract class NamingControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetItemsIdAsync(idValue, cancellationToken);
@@ -155,7 +155,7 @@ public abstract class NamingControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await PutItemsIdAsync(idValue, cancellationToken);
@@ -190,7 +190,7 @@ public abstract class NamingControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await DeleteItemsIdAsync(idValue, cancellationToken);
@@ -225,7 +225,7 @@ public abstract class NamingControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await PatchItemsIdAsync(idValue, cancellationToken);
@@ -263,7 +263,7 @@ public abstract class NamingControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetItemsIdSubItemsSubIdAsync(idValue, subIdValue, cancellationToken);

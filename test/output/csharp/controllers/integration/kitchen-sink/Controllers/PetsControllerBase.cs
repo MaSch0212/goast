@@ -34,7 +34,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetPetAsync(idValue, cancellationToken);
@@ -72,7 +72,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await UpdatePetAsync(idValue, body, cancellationToken);
@@ -107,7 +107,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await DeletePetAsync(idValue, cancellationToken);
@@ -140,7 +140,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await CreatePetAsync(body, cancellationToken);
@@ -178,7 +178,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await UploadPetPhotoAsync(
@@ -226,7 +226,7 @@ public abstract class PetsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await AddPetNoteAsync(idValue, body, cancellationToken);

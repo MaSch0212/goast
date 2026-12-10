@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { render } from './endpoint.test-utils.ts';
-import { buildApiJsonSupportClass, buildApiRequestSupportClass } from './support-classes.ts';
+import { buildResponseWrapperClass } from './conversion.ts';
+import {
+  buildApiJsonSupportClass,
+  buildApiRequestSupportClass,
+  buildApiResponseSupportClass,
+} from './support-classes.ts';
 
 describe('buildApiJsonSupportClass', () => {
   const code = render(buildApiJsonSupportClass().declaration);
@@ -52,5 +57,37 @@ describe('buildApiRequestSupportClass validation', () => {
     expect(code).toContain(
       'return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body);',
     );
+  });
+});
+
+describe('request error responses', () => {
+  const requestSupport = render(buildApiRequestSupportClass().declaration);
+  const responseSupport = render(buildApiResponseSupportClass().declaration);
+  const wrapper = render(buildResponseWrapperClass('ApiActionResult', { doc: 'A result.', execute: '' }).declaration);
+
+  it('lets a partial method supply the body a request that cannot be bound is answered with', () => {
+    expect(requestSupport).toContain('public static partial class ApiRequestSupport');
+    expect(requestSupport).toContain(
+      'static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body);',
+    );
+    expect(requestSupport).toContain(
+      'public static object? GetErrorBody(HttpContext context, ApiRequestException exception)',
+    );
+  });
+
+  it('creates the result of a request error with the exception as its body', () => {
+    expect(wrapper).toContain('public static ApiActionResult ForRequestError(ApiRequestException exception)');
+    expect(wrapper).toContain('return new ApiActionResult(exception.StatusCode, null, exception);');
+  });
+
+  it('writes the supplied body as JSON, and the message as text without one', () => {
+    expect(responseSupport).toContain('if (body is ApiRequestException requestException)');
+    expect(responseSupport).toContain(
+      'var errorBody = ApiRequestSupport.GetErrorBody(response.HttpContext, requestException);',
+    );
+    expect(responseSupport).toContain(
+      'contentType = errorBody is null ? "text/plain; charset=utf-8" : "application/json";',
+    );
+    expect(responseSupport).toContain('body = errorBody ?? requestException.Message;');
   });
 });

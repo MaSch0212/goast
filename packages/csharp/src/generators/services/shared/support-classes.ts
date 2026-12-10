@@ -200,6 +200,26 @@ export function buildApiRequestSupportClass(
     [
       code`
         /// <summary>
+        /// The body to answer a request that cannot be bound with, written as JSON: the one <c>CreateErrorBody</c>
+        /// supplies, or <c>null</c> to answer with the message of the exception as text.
+        /// </summary>
+        public static object? GetErrorBody(HttpContext context, ${exception} exception)
+        {
+            object? body = null;
+            CreateErrorBody(context, exception, ref body);
+            return body;
+        }
+      `,
+      code`
+        /// <summary>
+        /// Supplies the body to answer a request that cannot be bound with, such as the error response the API declares
+        /// for it. Implement it in a partial class of the same name and namespace and assign <paramref name="body"/>;
+        /// left <c>null</c>, the request is answered with the message of the exception as text.
+        /// </summary>
+        static partial void CreateErrorBody(HttpContext context, ${exception} exception, ref object? body);
+      `,
+      code`
+        /// <summary>
         /// Decodes the <c>%2F</c> that ASP.NET Core leaves encoded in the route value of a path segment (other escapes are
         /// decoded by the server already).
         /// </summary>
@@ -632,6 +652,7 @@ export function buildApiRequestSupportClass(
         }
       `,
     ],
+    { partial: true },
   );
 }
 
@@ -639,9 +660,13 @@ export function buildApiRequestSupportClass(
  * Writes a response from its parts: status code, headers and a body that is streamed, written as text or bytes, or
  * serialized as JSON, depending on the content type. Server generators call it from their framework's result type.
  */
-export function buildApiResponseSupportClass(options: { name?: string; jsonSupportName?: string } = {}): SupportClass {
+export function buildApiResponseSupportClass(
+  options: { name?: string; jsonSupportName?: string; requestSupportName?: string; exceptionName?: string } = {},
+): SupportClass {
   const name = options.name ?? 'ApiResponseSupport';
   const json = options.jsonSupportName ?? 'ApiJsonSupport';
+  const requestSupport = options.requestSupportName ?? 'ApiRequestSupport';
+  const exception = options.exceptionName ?? 'ApiRequestException';
 
   return supportClass(
     name,
@@ -663,7 +688,8 @@ export function buildApiResponseSupportClass(options: { name?: string; jsonSuppo
         /// <summary>
         /// Writes a response. A <see cref="Stream"/> body is copied as is, a <see cref="string"/> or
         /// <see cref="byte"/> array body of a non-JSON content type is written as text or bytes, and every other body is
-        /// serialized as JSON.
+        /// serialized as JSON. An <see cref="${exception}"/> body is a request that cannot be bound: it is answered
+        /// with the body <see cref="${requestSupport}.GetErrorBody"/> supplies, as JSON, or with its message as text.
         /// </summary>
         public static async Task WriteAsync(
             HttpResponse response,
@@ -686,6 +712,13 @@ export function buildApiResponseSupportClass(options: { name?: string; jsonSuppo
             if (body is null)
             {
                 return;
+            }
+
+            if (body is ${exception} requestException)
+            {
+                var errorBody = ${requestSupport}.GetErrorBody(response.HttpContext, requestException);
+                contentType = errorBody is null ? "text/plain; charset=utf-8" : "application/json";
+                body = errorBody ?? requestException.Message;
             }
 
             if (contentType is not null)

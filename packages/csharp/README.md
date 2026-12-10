@@ -207,6 +207,25 @@ in the `FastEndpoints` directory.
 | `basePath`         | first server of spec | The base path every route of a service is placed under. Same semantics as for `CSharpControllersGenerator`.     |
 | `pathModifier`     | none                 | Modifies the path of an endpoint before it becomes a route. Same semantics as for `CSharpControllersGenerator`. |
 
+### Request error responses of the server generators
+
+A request the controllers, minimal APIs or FastEndpoints generators cannot bind (an unreadable body or an invalid
+parameter) is answered with its status code and the error message as plain text. To answer with the error body your
+specification declares instead, implement `CreateErrorBody` in a partial class `ApiRequestSupport` of the same
+namespace. The body you assign is written as JSON; leaving it `null` keeps the plain-text answer.
+
+```csharp
+namespace OpenApi.Generated.Controllers;
+
+public static partial class ApiRequestSupport
+{
+    static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body)
+    {
+        body = new ProblemDetails { Status = exception.StatusCode, Detail = exception.Message };
+    }
+}
+```
+
 ### CSharpHttpClientsGenerator
 
 Generates a typed client per service: an `I<Service>Client` interface, a `<Service>Client` class over `HttpClient`, one

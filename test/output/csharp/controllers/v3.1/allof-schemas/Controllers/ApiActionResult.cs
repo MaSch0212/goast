@@ -27,6 +27,14 @@ public sealed class ApiActionResult : IActionResult
         this.body = body;
         this.headers = headers;
     }
+    /// <summary>
+    /// The result for a request that cannot be bound: its status code, and the body <c>ApiRequestSupport.GetErrorBody</c>
+    /// supplies or the message of the exception as text.
+    /// </summary>
+    public static ApiActionResult ForRequestError(ApiRequestException exception)
+    {
+        return new ApiActionResult(exception.StatusCode, null, exception);
+    }
 
       /// <inheritdoc />
       public Task ExecuteResultAsync(ActionContext context)

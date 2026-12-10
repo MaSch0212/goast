@@ -28,6 +28,14 @@ public sealed class ApiEndpointResponse
         this.body = body;
         this.headers = headers;
     }
+    /// <summary>
+    /// The result for a request that cannot be bound: its status code, and the body <c>ApiRequestSupport.GetErrorBody</c>
+    /// supplies or the message of the exception as text.
+    /// </summary>
+    public static ApiEndpointResponse ForRequestError(ApiRequestException exception)
+    {
+        return new ApiEndpointResponse(exception.StatusCode, null, exception);
+    }
 
       /// <summary>Writes the response.</summary>
       /// <param name="response">The response of the current request.</param>

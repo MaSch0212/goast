@@ -95,7 +95,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.FormArrayAsync(tagsValue, cancellationToken);
@@ -123,7 +123,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.FormArrayNoExplodeAsync(tagsValue, cancellationToken);
@@ -151,7 +151,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.FormObjectAsync(coordinates, cancellationToken);
@@ -179,7 +179,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.SpaceDelimitedAsync(tagsValue, cancellationToken);
@@ -207,7 +207,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.PipeDelimitedAsync(tagsValue, cancellationToken);
@@ -235,7 +235,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.DeepObjectAsync(filter, cancellationToken);
@@ -263,7 +263,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.SimplePathAsync(valuesValue, cancellationToken);
@@ -291,7 +291,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.LabelPathAsync(valuesValue, cancellationToken);
@@ -319,7 +319,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.MatrixPathAsync(valuesValue, cancellationToken);
@@ -347,7 +347,7 @@ public static class StylesApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.SimpleHeaderAsync(xTagsValue, cancellationToken);

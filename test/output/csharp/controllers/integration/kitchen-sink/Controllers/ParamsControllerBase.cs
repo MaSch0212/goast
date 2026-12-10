@@ -37,7 +37,7 @@ public abstract class ParamsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await AllLocationsAsync(
@@ -90,7 +90,7 @@ public abstract class ParamsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await StyleMatrixAsync(
@@ -135,7 +135,7 @@ public abstract class ParamsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await PathStyleSimpleAsync(valuesValue, cancellationToken);
@@ -171,7 +171,7 @@ public abstract class ParamsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetEncodedAsync(valueValue, raw, cancellationToken);
