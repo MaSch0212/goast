@@ -34,7 +34,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await JsonBodyAsync(body, cancellationToken);
@@ -67,7 +67,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await OptionalJsonBodyAsync(body, cancellationToken);
@@ -100,7 +100,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await InlineJsonBodyAsync(body, cancellationToken);
@@ -133,7 +133,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await ArrayJsonBodyAsync(body, cancellationToken);
@@ -166,7 +166,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await PrimitiveJsonBodyAsync(body, cancellationToken);
@@ -199,7 +199,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await TextBodyAsync(body, cancellationToken);
@@ -232,7 +232,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await BinaryBodyAsync(body, cancellationToken);
@@ -264,7 +264,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await AnyBodyAsync(body, cancellationToken);
@@ -297,7 +297,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await MultiContentBodyAsync(body, cancellationToken);
@@ -330,7 +330,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await FormBodyAsync(body, cancellationToken);
@@ -363,7 +363,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await DescribedBodyAsync(body, cancellationToken);
@@ -397,7 +397,7 @@ public abstract class BodiesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await RefBodyAsync(body, cancellationToken);

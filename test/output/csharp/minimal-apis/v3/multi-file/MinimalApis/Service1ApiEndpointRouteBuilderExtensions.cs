@@ -61,7 +61,7 @@ public static class Service1ApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.GetOwnerAsync(idValue, cancellationToken);
@@ -106,7 +106,7 @@ public static class Service1ApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.CreatePetAsync(body, cancellationToken);

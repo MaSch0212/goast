@@ -34,7 +34,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await FormArrayAsync(tagsValue, cancellationToken);
@@ -69,7 +69,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await FormArrayNoExplodeAsync(tagsValue, cancellationToken);
@@ -101,7 +101,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await FormObjectAsync(coordinates, cancellationToken);
@@ -136,7 +136,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await SpaceDelimitedAsync(tagsValue, cancellationToken);
@@ -171,7 +171,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await PipeDelimitedAsync(tagsValue, cancellationToken);
@@ -203,7 +203,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await DeepObjectAsync(filter, cancellationToken);
@@ -238,7 +238,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await SimplePathAsync(valuesValue, cancellationToken);
@@ -273,7 +273,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await LabelPathAsync(valuesValue, cancellationToken);
@@ -308,7 +308,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await MatrixPathAsync(valuesValue, cancellationToken);
@@ -343,7 +343,7 @@ public abstract class StylesControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await SimpleHeaderAsync(xTagsValue, cancellationToken);

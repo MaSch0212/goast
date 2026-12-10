@@ -171,7 +171,7 @@ public static class NamingApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.GetItemsIdAsync(idValue, cancellationToken);
@@ -199,7 +199,7 @@ public static class NamingApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.PutItemsIdAsync(idValue, cancellationToken);
@@ -227,7 +227,7 @@ public static class NamingApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.DeleteItemsIdAsync(idValue, cancellationToken);
@@ -255,7 +255,7 @@ public static class NamingApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.PatchItemsIdAsync(idValue, cancellationToken);
@@ -286,7 +286,7 @@ public static class NamingApiEndpointRouteBuilderExtensions
         }
         catch (ApiRequestException requestException)
         {
-            return Results.Text(requestException.Message, statusCode: requestException.StatusCode);
+            return ApiHttpResult.ForRequestError(requestException);
         }
 
         var result = await api.GetItemsIdSubItemsSubIdAsync(idValue, subIdValue, cancellationToken);

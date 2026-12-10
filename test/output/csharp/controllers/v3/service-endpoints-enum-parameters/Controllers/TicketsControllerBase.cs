@@ -46,7 +46,7 @@ public abstract class TicketsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await ListTicketsAsync(
@@ -93,7 +93,7 @@ public abstract class TicketsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await CreateTicketAsync(body, cancellationToken);
@@ -131,7 +131,7 @@ public abstract class TicketsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await UpdateTicketAsync(idValue, body, cancellationToken);

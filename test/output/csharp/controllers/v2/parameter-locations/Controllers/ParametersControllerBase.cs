@@ -97,7 +97,7 @@ public abstract class ParametersControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await QueryParamsAsync(tags, ids, cancellationToken);

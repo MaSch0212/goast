@@ -128,7 +128,7 @@ public abstract class MultipartControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await NestedObjectPartAsync(metadataValue, cancellationToken);
@@ -164,7 +164,7 @@ public abstract class MultipartControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await RefPartAsync(payloadValue, cancellationToken);

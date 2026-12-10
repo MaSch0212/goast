@@ -23,8 +23,24 @@ namespace OpenApi.Generated.Controllers;
 /// <summary>
 /// Converts the wire form of request parameters and bodies to typed values.
 /// </summary>
-public static class ApiRequestSupport
+public static partial class ApiRequestSupport
 {
+    /// <summary>
+    /// The body to answer a request that cannot be bound with, written as JSON: the one <c>CreateErrorBody</c>
+    /// supplies, or <c>null</c> to answer with the message of the exception as text.
+    /// </summary>
+    public static object? GetErrorBody(HttpContext context, ApiRequestException exception)
+    {
+        object? body = null;
+        CreateErrorBody(context, exception, ref body);
+        return body;
+    }
+    /// <summary>
+    /// Supplies the body to answer a request that cannot be bound with, such as the error response the API declares
+    /// for it. Implement it in a partial class of the same name and namespace and assign <paramref name="body"/>;
+    /// left <c>null</c>, the request is answered with the message of the exception as text.
+    /// </summary>
+    static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body);
     /// <summary>
     /// Decodes the <c>%2F</c> that ASP.NET Core leaves encoded in the route value of a path segment (other escapes are
     /// decoded by the server already).

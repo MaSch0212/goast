@@ -342,7 +342,7 @@ export class DefaultCSharpFastEndpointGenerator
             '{}',
             (b) => {
               b.appendLine(
-                s<Builder>`await new ${responseRef}(${exceptionVariable}.StatusCode, "text/plain; charset=utf-8", ${exceptionVariable}.Message).WriteAsync(HttpContext.Response, cancellationToken);`,
+                s<Builder>`await ${responseRef}.ForRequestError(${exceptionVariable}).WriteAsync(HttpContext.Response, cancellationToken);`,
               );
               b.appendLine('return;');
             },

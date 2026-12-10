@@ -44,7 +44,7 @@ public abstract class InheritsAndAddsEndpointBase : EndpointWithoutRequest
         }
         catch (ApiRequestException requestException)
         {
-            await new ApiEndpointResponse(requestException.StatusCode, "text/plain; charset=utf-8", requestException.Message).WriteAsync(HttpContext.Response, cancellationToken);
+            await ApiEndpointResponse.ForRequestError(requestException).WriteAsync(HttpContext.Response, cancellationToken);
             return;
         }
 

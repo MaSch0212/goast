@@ -32,7 +32,7 @@ public abstract class BlobsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await UploadBlobAsync(body, cancellationToken);
