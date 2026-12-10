@@ -67,6 +67,8 @@ export type GetRouteMapping = { info: EndpointInfo; group: string };
 
 export type GetMetadataCalls = { info: EndpointInfo };
 
+export type GetAuthorizationCall = { info: EndpointInfo };
+
 export type GetProducesCall = { resultCase: StrictResultCase };
 
 export type GetAcceptsCall = { info: EndpointInfo };

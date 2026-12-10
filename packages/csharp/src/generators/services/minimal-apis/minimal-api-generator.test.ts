@@ -67,6 +67,13 @@ function createGeneratorContext(
   } as unknown as CSharpMinimalApiGeneratorContext;
 }
 
+/** Sets the security of an endpoint the way the parser does: on the operation, and on the document as a default. */
+function withSecurity(endpoint: ApiEndpoint, security: Record<string, string[]>[]): ApiEndpoint {
+  const src = endpoint.$src as unknown as Record<string, unknown>;
+  src.component = { security };
+  return endpoint;
+}
+
 class TestGenerator extends DefaultCSharpMinimalApiGenerator {
   public method(ctx: CSharpMinimalApiGeneratorContext, endpoint: ApiEndpoint) {
     return render(this.getEndpointMethod(ctx, { apiName: 'PetsApiBase', info: this.info(ctx, endpoint) }));
@@ -321,6 +328,30 @@ describe('DefaultCSharpMinimalApiGenerator', () => {
       expect(rendered).toContain('.Produces(200, null, "application/json", "text/plain")');
       expect(rendered).toContain('.DisableAntiforgery();');
       expect(rendered).not.toContain('.Accepts');
+    });
+  });
+
+  describe('authorization', () => {
+    it('allows anonymous access to a public endpoint and requires authorization for every other one', () => {
+      const open = createEndpoint('open', { path: '/open' });
+      const secured = createEndpoint('secured', { path: '/secured' });
+      const ctx = createGeneratorContext(createService('Pets', [open, secured]), 'unused', { authorization: true });
+      withSecurity(open, []);
+      withSecurity(secured, [{ bearer: ['UserOnly'], apiKey: [] }]);
+      const generator = new TestGenerator();
+
+      expect(generator.mapping(ctx, open)).toContain('    .AllowAnonymous()');
+      expect(generator.mapping(ctx, secured)).toContain(
+        '    .RequireAuthorization(new AuthorizeAttribute { Policy = "UserOnly" })',
+      );
+    });
+
+    it('requires no authorization unless asked to', () => {
+      const endpoint = createEndpoint('secured', { path: '/secured' });
+      const ctx = createGeneratorContext(createService('Pets', [endpoint]));
+      withSecurity(endpoint, [{ bearer: [] }]);
+
+      expect(new TestGenerator().mapping(ctx, endpoint)).not.toContain('Authoriz');
     });
   });
 

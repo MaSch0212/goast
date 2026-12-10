@@ -5,6 +5,7 @@ import {
   builderTemplate as s,
   getSourceDisplayName,
   type MaybePromise,
+  notNullish,
   toCasing,
 } from '@goast/core';
 
@@ -31,6 +32,7 @@ import {
   getServerNamespace,
   type SupportClass,
   toIdentifier,
+  getEndpointAuthorization,
   UniqueNames,
 } from '../shared/index.ts';
 import type { DefaultCSharpFastEndpointGeneratorArgs as Args } from './index.ts';
@@ -239,9 +241,30 @@ export class DefaultCSharpFastEndpointGenerator
         b.appendLine(s<Builder>`Routes(${cs.string<Builder>(this.getRoute(ctx, { endpoint: info.endpoint }))});`);
         // The generated `HandleAsync` writes the response itself.
         b.appendLine('DontAutoSendResponse();');
+        this.getAuthorizationCalls(ctx, { info }).forEach((call) => b.appendLine(call));
         b.appendLine('ConfigureEndpoint();');
       },
     });
+  }
+
+  /**
+   * `AllowAnonymous()`, or the policies, roles and authentication schemes of the authorization data, as the config maps
+   * the security of the endpoint. FastEndpoints requires an authenticated user unless an endpoint allows anonymous
+   * access, so data without properties needs no call.
+   */
+  protected getAuthorizationCalls(ctx: Context, args: Args.GetAuthorizationCalls): string[] {
+    const authorization = getEndpointAuthorization(ctx, args.info.endpoint);
+    if (!authorization) return [];
+    if (authorization.kind === 'anonymous') return ['AllowAnonymous();'];
+
+    const calls: [method: string, values: string[]][] = [
+      ['Policies', authorization.data.map((x) => x.policy).filter(notNullish)],
+      ['Roles', authorization.data.flatMap((x) => x.roles ?? [])],
+      ['AuthSchemes', authorization.data.flatMap((x) => x.authenticationSchemes ?? [])],
+    ];
+    return calls
+      .filter(([, values]) => values.length > 0)
+      .map(([method, values]) => `${method}(${[...new Set(values)].map((x) => toCSharpStringLiteral(x)).join(', ')});`);
   }
 
   protected getRoute(ctx: Context, args: Args.GetRoute): string {

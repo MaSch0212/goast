@@ -23,6 +23,8 @@ import {
   buildStrictResult,
   getBasePath,
   getEndpointDocDescription,
+  getAuthorizeProperties,
+  getEndpointAuthorization,
   getEndpointParameters,
   getEndpointPath,
   getHandlerMethod,
@@ -332,9 +334,27 @@ export class DefaultCSharpMinimalApiGenerator
       s<Builder>`.WithTags(${cs.string<Builder>(ctx.service.name)})`,
       this.getAcceptsCall(ctx, { info }),
       ...info.result.cases.map((resultCase) => this.getProducesCall(ctx, { resultCase })),
+      this.getAuthorizationCall(ctx, { info }),
       // The generated code reads forms through the framework's binding, which would demand an anti-forgery token.
       info.plans.some((plan) => plan.source === 'form') ? '.DisableAntiforgery()' : null,
     ].filter(notNullish);
+  }
+
+  /** `AllowAnonymous` or `RequireAuthorization`, as the config maps the security of the endpoint. */
+  protected getAuthorizationCall(ctx: Context, args: Args.GetAuthorizationCall): AppendValue<Builder> | null {
+    const authorization = getEndpointAuthorization(ctx, args.info.endpoint);
+    if (!authorization) return null;
+    if (authorization.kind === 'anonymous') return '.AllowAnonymous()';
+    const attribute = cs.refs.aspNetCore.authorization.authorizeAttribute();
+    const attributes = authorization.data.map((data) => {
+      const properties = getAuthorizeProperties(data).map(
+        ([name, value]) => `${name} = ${toCSharpStringLiteral(value)}`,
+      );
+      return properties.length === 0
+        ? s<Builder>`new ${attribute}()`
+        : s<Builder>`new ${attribute} { ${properties.join(', ')} }`;
+    });
+    return appendValueGroup<Builder>(['.RequireAuthorization(', appendValueGroup(attributes, ', '), ')'], '');
   }
 
   /** `Accepts`, for a body the endpoint method reads itself (the framework infers it for bound form parts). */

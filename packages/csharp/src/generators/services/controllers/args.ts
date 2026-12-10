@@ -47,6 +47,8 @@ export type GetAction = { info: EndpointInfo };
 
 export type GetActionAttributes = { info: EndpointInfo };
 
+export type GetAuthorizationAttributes = { endpoint: ApiEndpoint };
+
 export type GetRouteAttribute = { endpoint: ApiEndpoint };
 
 export type GetProducesAttributes = { result: StrictResult };

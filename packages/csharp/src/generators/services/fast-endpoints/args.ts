@@ -36,6 +36,8 @@ export type GetEndpoint = { info: EndpointInfo };
 
 export type GetConfigureMethod = { info: EndpointInfo };
 
+export type GetAuthorizationCalls = { info: EndpointInfo };
+
 export type GetConfigureEndpointHook = { info: EndpointInfo };
 
 export type GetRoute = { endpoint: ApiEndpoint };

@@ -61,6 +61,13 @@ function createGeneratorContext(
   } as unknown as CSharpControllerGeneratorContext;
 }
 
+/** Sets the security of an endpoint the way the parser does: on the operation, and on the document as a default. */
+function withSecurity(endpoint: ApiEndpoint, security: Record<string, string[]>[]): ApiEndpoint {
+  const src = endpoint.$src as unknown as Record<string, unknown>;
+  src.component = { security };
+  return endpoint;
+}
+
 class TestGenerator extends DefaultCSharpControllerGenerator {
   public render(ctx: CSharpControllerGeneratorContext, endpoint: ApiEndpoint) {
     const info = this.info(ctx, endpoint);
@@ -283,6 +290,40 @@ describe('DefaultCSharpControllerGenerator', () => {
 
       expect(new TestGenerator().attributes(ctx, endpoint)).toContain(
         '[Consumes("application/json", "application/x-www-form-urlencoded")]',
+      );
+    });
+  });
+
+  describe('authorization', () => {
+    it('emits no authorization attributes unless asked to', () => {
+      const endpoint = createEndpoint('getPet', { path: '/pets' });
+      const ctx = createGeneratorContext(createService('Pets', [endpoint]));
+      withSecurity(endpoint, [{ bearer: ['UserOnly'] }]);
+
+      expect(new TestGenerator().attributes(ctx, endpoint)).toEqual(['[HttpGet("pets")]']);
+    });
+
+    it('allows anonymous access to a public endpoint and authorizes every other one', () => {
+      const open = createEndpoint('open', { path: '/open' });
+      const secured = createEndpoint('secured', { path: '/secured' });
+      const ctx = createGeneratorContext(createService('Pets', [open, secured]), 'unused', { authorization: true });
+      withSecurity(open, []);
+      withSecurity(secured, [{ bearer: ['UserOnly'], apiKey: [] }]);
+      const generator = new TestGenerator();
+
+      expect(generator.attributes(ctx, open)).toEqual(['[HttpGet("open")]', '[AllowAnonymous]']);
+      expect(generator.attributes(ctx, secured)).toEqual(['[HttpGet("secured")]', '[Authorize(Policy = "UserOnly")]']);
+    });
+
+    it('writes roles and authentication schemes comma-separated', () => {
+      const endpoint = createEndpoint('getPet', { path: '/pets' });
+      const ctx = createGeneratorContext(createService('Pets', [endpoint]), 'unused', {
+        authorization: () => ({ roles: ['Admin', 'User'], authenticationSchemes: ['Bearer'] }),
+      });
+      withSecurity(endpoint, [{ bearer: [] }]);
+
+      expect(new TestGenerator().attributes(ctx, endpoint)).toContain(
+        '[Authorize(Roles = "Admin,User", AuthenticationSchemes = "Bearer")]',
       );
     });
   });

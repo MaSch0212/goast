@@ -84,6 +84,7 @@ describe('references', () => {
       ['JsonSerializer', refs.systemTextJson.jsonSerializer, 'System.Text.Json'],
       ['JsonPropertyName', refs.systemTextJson.jsonPropertyName, 'System.Text.Json.Serialization'],
       ['Required', refs.dataAnnotations.required, 'System.ComponentModel.DataAnnotations'],
+      ['Authorize', refs.aspNetCore.authorization.authorize, 'Microsoft.AspNetCore.Authorization'],
       ['IResult', refs.aspNetCore.http.iResult, 'Microsoft.AspNetCore.Http'],
       ['Ok', refs.aspNetCore.httpResults.ok, 'Microsoft.AspNetCore.Http.HttpResults'],
       ['ControllerBase', refs.aspNetCore.mvc.controllerBase, 'Microsoft.AspNetCore.Mvc'],

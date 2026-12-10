@@ -40,6 +40,15 @@ export type Profile = {
 const base = { __test__: true } as any;
 
 const typeMappings = { ...base, typeMappings: { ProblemDetail: 'Microsoft.AspNetCore.Mvc.ProblemDetails' } };
+// Emits a policy, roles and authentication schemes, so the generated code of each is compiled; `authorization: true`
+// (scopes as policies) is covered by the unit tests.
+const authorization = {
+  ...base,
+  authorization: (scheme: string, scopes: string[]) =>
+    scopes.length === 0
+      ? { roles: ['user'], authenticationSchemes: [scheme] }
+      : scopes.map((policy) => ({ policy, authenticationSchemes: [scheme] })),
+};
 
 const kotlin = (springBootVersion: 3 | 4) => ({ ...base, springBootVersion }) as any;
 
@@ -150,6 +159,28 @@ export const profiles: Profile[] = [
     versions: ['v3'],
     specs: ['type-mappings'],
     configure: (g) => g.useType(CSharpModelsGenerator, typeMappings).useType(CSharpMinimalApisGenerator, base),
+  },
+  // Authorization from `security` changes only the specs that declare it.
+  {
+    name: 'controllers@authorization',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['security-schemes'],
+    configure: (g) => g.useType(CSharpModelsGenerator, base).useType(CSharpControllersGenerator, authorization),
+  },
+  {
+    name: 'fastendpoints@authorization',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['security-schemes'],
+    configure: (g) => g.useType(CSharpModelsGenerator, base).useType(CSharpFastEndpointsGenerator, authorization),
+  },
+  {
+    name: 'minimal-apis@authorization',
+    language: 'csharp',
+    versions: ['v3'],
+    specs: ['security-schemes'],
+    configure: (g) => g.useType(CSharpModelsGenerator, base).useType(CSharpMinimalApisGenerator, authorization),
   },
 
   // TypeScript.
