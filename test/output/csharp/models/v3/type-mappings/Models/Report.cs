@@ -57,6 +57,10 @@ public sealed record Report : IValidatableObject
                         yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"problems[{i0}].{member}")]);
                     }
                 }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"problems[{i0}]"]);
+                }
             }
         }
 
@@ -70,6 +74,10 @@ public sealed record Report : IValidatableObject
                     {
                         yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"problemsByCode[{entry0.Key}].{member}")]);
                     }
+                }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"problemsByCode[{entry0.Key}]"]);
                 }
             }
         }

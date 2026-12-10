@@ -220,9 +220,10 @@ public static partial class ApiRequestSupport
     }
     /// <summary>
     /// Reads the request body as <paramref name="type"/>: JSON (also for a missing content type), a URL-encoded form,
-    /// text, bytes or the raw stream, depending on the content type of the request and the type.
+    /// text, bytes or the raw stream, depending on the content type of the request and the type. A null item of a
+    /// collection or dictionary body is a violation unless <paramref name="itemsNullable"/>.
     /// </summary>
-    public static async Task<object?> ReadBodyAsync(HttpRequest request, Type type, bool required, CancellationToken cancellationToken)
+    public static async Task<object?> ReadBodyAsync(HttpRequest request, Type type, bool required, CancellationToken cancellationToken, bool itemsNullable = true)
     {
         var hasBody = request.HttpContext.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody
             ?? (request.ContentLength > 0 || request.Headers.ContainsKey(HeaderNames.TransferEncoding));
@@ -278,7 +279,7 @@ public static partial class ApiRequestSupport
         try
         {
             var body = await JsonSerializer.DeserializeAsync(request.Body, type, ApiJsonSupport.Options, cancellationToken);
-            return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body);
+            return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body, itemsNullable);
         }
         catch (JsonException e)
         {
@@ -288,9 +289,10 @@ public static partial class ApiRequestSupport
     /// <summary>
     /// Validates <paramref name="value"/> through its <see cref="IValidatableObject"/> implementation, in which the
     /// generated models check their constraints without reflection, or every item of a collection or dictionary,
-    /// and throws an <see cref="ApiRequestException"/> (400) that lists every violation.
+    /// and throws an <see cref="ApiRequestException"/> (400) that lists every violation. A null item is one unless
+    /// <paramref name="itemsNullable"/>.
     /// </summary>
-    public static void Validate(object? value)
+    public static void Validate(object? value, bool itemsNullable = true)
     {
         var errors = new List<string>();
         switch (value)
@@ -305,6 +307,10 @@ public static partial class ApiRequestSupport
                     {
                         AddErrors(item, $"[{entry.Key}].", errors);
                     }
+                    else if (entry.Value is null && !itemsNullable)
+                    {
+                        errors.Add($"[{entry.Key}]: Must not be null.");
+                    }
                 }
 
                 break;
@@ -315,6 +321,10 @@ public static partial class ApiRequestSupport
                     if (item is IValidatableObject validatableItem)
                     {
                         AddErrors(validatableItem, $"[{index}].", errors);
+                    }
+                    else if (item is null && !itemsNullable)
+                    {
+                        errors.Add($"[{index}]: Must not be null.");
                     }
 
                     index++;
@@ -341,9 +351,9 @@ public static partial class ApiRequestSupport
             errors.Add(members.Count == 0 ? $"{result.ErrorMessage}" : $"{string.Join(", ", members)}: {result.ErrorMessage}");
         }
     }
-    private static object? Validated(object? value)
+    private static object? Validated(object? value, bool itemsNullable = true)
     {
-        Validate(value);
+        Validate(value, itemsNullable);
         return value;
     }
     private static object? BuildObject(Type type, IReadOnlyDictionary<string, StringValues> values)

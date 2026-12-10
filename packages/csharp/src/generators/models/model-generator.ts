@@ -732,7 +732,8 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
 
   /**
    * The validation of the records a value holds: the record itself, or the records in a list or dictionary (nested
-   * up to three levels), or `null` if it holds none. `path` is the wire path of the value, as interpolated parts.
+   * up to three levels), or `null` if it holds none. A null entry of a list or dictionary whose item schema is not
+   * nullable is a violation too. `path` is the wire path of the value, as interpolated parts.
    */
   private getNestedValidation(
     ctx: Context,
@@ -763,55 +764,87 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
     const item = `item${depth}`;
     if (target.kind === 'array' && target.items) {
       const index = `i${depth}`;
-      const inner = this.getNestedValidation(
-        ctx,
-        target.items,
-        item,
-        [...path, '[', { expression: index }, ']'],
-        depth + 1,
-      );
-      if (!inner) return null;
+      const itemPath = [...path, '[', { expression: index }, ']'];
+      const inner = this.getNestedValidation(ctx, target.items, item, itemPath, depth + 1);
+      const entry = this.getEntryValidation(ctx, target.items, `${value}[${index}]`, item, itemPath, inner);
+      if (!entry) return null;
       return (b) => {
         b.appendLine(`for (var ${index} = 0; ${index} < ${value}.Count; ${index}++)`);
-        b.parenthesize(
-          '{}',
-          (b) => {
-            b.appendLine(`if (${value}[${index}] is { } ${item})`);
-            b.parenthesize('{}', inner, { multiline: true });
-            b.appendLine();
-          },
-          { multiline: true },
-        );
+        b.parenthesize('{}', entry, { multiline: true });
         b.appendLine();
       };
     }
 
     if (target.kind === 'object' && typeof target.additionalProperties === 'object') {
       const entry = `entry${depth}`;
-      const inner = this.getNestedValidation(
+      const itemPath = [...path, '[', { expression: `${entry}.Key` }, ']'];
+      const inner = this.getNestedValidation(ctx, target.additionalProperties, item, itemPath, depth + 1);
+      const validation = this.getEntryValidation(
         ctx,
         target.additionalProperties,
+        `${entry}.Value`,
         item,
-        [...path, '[', { expression: `${entry}.Key` }, ']'],
-        depth + 1,
+        itemPath,
+        inner,
       );
-      if (!inner) return null;
+      if (!validation) return null;
       return (b) => {
         b.appendLine(`foreach (var ${entry} in ${value})`);
-        b.parenthesize(
-          '{}',
-          (b) => {
-            b.appendLine(`if (${entry}.Value is { } ${item})`);
-            b.parenthesize('{}', inner, { multiline: true });
-            b.appendLine();
-          },
-          { multiline: true },
-        );
+        b.parenthesize('{}', validation, { multiline: true });
         b.appendLine();
       };
     }
 
     return null;
+  }
+
+  /**
+   * The validation of one entry of a list or dictionary: `inner` on its value, bound to `item`, and, if its schema is
+   * not nullable, a violation for null. `null` if there is neither.
+   */
+  private getEntryValidation(
+    ctx: Context,
+    schema: ApiSchema,
+    value: string,
+    item: string,
+    path: (string | { expression: string })[],
+    inner: ((b: Builder) => void) | null,
+  ): ((b: Builder) => void) | null {
+    const rejectsNull = !this.getType(ctx, { schema }).nullable && this.isReferenceType(ctx, schema);
+    if (!rejectsNull && !inner) return null;
+    const nullError = (b: Builder) =>
+      b.appendLine(
+        s<Builder>`yield return new ${cs.refs.dataAnnotations.validationResult()}("Must not be null.", [${toCSharpInterpolatedString(path)}]);`,
+      );
+    return (b) => {
+      b.appendLine(inner ? `if (${value} is { } ${item})` : `if (${value} is null)`);
+      b.parenthesize('{}', inner ?? nullError, { multiline: true });
+      if (inner && rejectsNull) {
+        b.appendLine().appendLine('else');
+        b.parenthesize('{}', nullError, { multiline: true });
+      }
+      b.appendLine();
+    };
+  }
+
+  /**
+   * Whether the C# type of a schema is a reference type, which can hold null against a schema that is not nullable.
+   * A type from `typeMappings` counts as none: it may be a struct.
+   */
+  private isReferenceType(ctx: Context, schema: ApiSchema): boolean {
+    const target = this.unwrapNullable(getSchemaReference(schema, DEFAULT_IGNORED_SCHEMA_PROPERTIES));
+    if (this.getMappedType(ctx, { schema: target })) return false;
+    if (this.shouldGenerateTypeDeclaration(ctx, { schema: target })) return !this.isDeclarableEnum(target);
+    switch (target.kind) {
+      case 'string':
+        return !['date-time', 'local-date-time', 'date', 'time', 'local-time', 'uuid'].includes(target.format ?? '');
+      case 'array':
+        return true;
+      case 'object':
+        return target.properties.size === 0 && !!target.additionalProperties;
+      default:
+        return false;
+    }
   }
 
   /** The type of a `oneOf` of a type and null, which is that type, nullable (see `getType`). */

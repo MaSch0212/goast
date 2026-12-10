@@ -21,6 +21,9 @@ const filter = createSchema('object');
 const payload = createSchema('object');
 const binary = createSchema('string', { format: 'binary' });
 const binaryList = createSchema('array', { items: binary });
+const payloadList = createSchema('array', { items: payload });
+const payloadMap = createSchema('object', { additionalProperties: payload });
+const nullablePayloadList = createSchema('array');
 
 const ctx = createContext(
   new Map([
@@ -32,6 +35,9 @@ const ctx = createContext(
     [payload, modelType('Payload')],
     [binary, cs.refs.system.stream() as never],
     [binaryList, cs.refs.system.iReadOnlyList([cs.refs.system.stream()]) as never],
+    [payloadList, cs.refs.system.list([modelType('Payload')]) as never],
+    [payloadMap, cs.refs.system.dictionary([cs.refs.system.string(), modelType('Payload')]) as never],
+    [nullablePayloadList, cs.refs.system.list([modelType('Payload', true)]) as never],
   ]),
 );
 
@@ -231,6 +237,20 @@ describe('getEndpointParameters', () => {
       expect(type(plan)).toBe('Payload?');
       expect(converted(plan)).toBe(
         '(Payload?)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(Payload), false, cancellationToken))',
+      );
+    });
+
+    it('rejects null items of a collection body whose item schema is not nullable', () => {
+      const body = (schema: typeof payload) => ({
+        requestBody: { required: true, content: [{ type: 'application/json', schema }] },
+      });
+
+      expect(converted(plansOf([], body(payloadList))[0])).toBe(
+        '(List<Payload>)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(List<Payload>), true, cancellationToken, itemsNullable: false))!',
+      );
+      expect(converted(plansOf([], body(payloadMap))[0])).toContain('cancellationToken, itemsNullable: false))!');
+      expect(converted(plansOf([], body(nullablePayloadList))[0])).toBe(
+        '(List<Payload?>)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(List<Payload?>), true, cancellationToken))!',
       );
     });
 

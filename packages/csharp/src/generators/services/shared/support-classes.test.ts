@@ -40,7 +40,7 @@ describe('buildApiRequestSupportClass validation', () => {
   const code = render(buildApiRequestSupportClass().declaration);
 
   it('validates a body through the IValidatableObject implementation of the models, without reflection', () => {
-    expect(code).toContain('public static void Validate(object? value)');
+    expect(code).toContain('public static void Validate(object? value, bool itemsNullable = true)');
     expect(code).toContain('case IValidatableObject validatable:');
     expect(code).toContain('foreach (var result in value.Validate(new ValidationContext(value)))');
     expect(code).not.toContain('Validator.TryValidateObject');
@@ -52,10 +52,18 @@ describe('buildApiRequestSupportClass validation', () => {
     expect(code).toContain('AddErrors(validatableItem, $"[{index}].", errors);');
   });
 
+  it('rejects a null item of a collection or dictionary body unless its items are nullable', () => {
+    expect(code).toContain('CancellationToken cancellationToken, bool itemsNullable = true)');
+    expect(code).toContain('else if (entry.Value is null && !itemsNullable)');
+    expect(code).toContain('errors.Add($"[{entry.Key}]: Must not be null.");');
+    expect(code).toContain('else if (item is null && !itemsNullable)');
+    expect(code).toContain('errors.Add($"[{index}]: Must not be null.");');
+  });
+
   it('validates a JSON body and a form body after reading it', () => {
     expect(code).toContain('return Validated(BuildObject(target, fields));');
     expect(code).toContain(
-      'return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body);',
+      'return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body, itemsNullable);',
     );
   });
 });

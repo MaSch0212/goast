@@ -27,6 +27,10 @@ public sealed record RefsSharedInArray : IValidatableObject
                         yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"things[{i0}].{member}")]);
                     }
                 }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"things[{i0}]"]);
+                }
             }
         }
 

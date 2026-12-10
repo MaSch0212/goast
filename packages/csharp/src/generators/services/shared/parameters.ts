@@ -198,6 +198,7 @@ function getBodyPlan(
   const required = requestBody.required;
   const type = withNullable(getContentBodyType(ctx, content), required ? false : true);
   const nonNull = withNullable(type, false);
+  const itemsNullable = areItemsNullable(type) ? '' : ', itemsNullable: false';
   const name = names.next('body');
   const parameter = createParameter('body', name, 'body', content.schema, required, requestBody.description);
 
@@ -214,9 +215,17 @@ function getBodyPlan(
     binding: {
       kind: 'request',
       convert: (request, cancellationToken) =>
-        s<Builder>`(${type})(await ${support()}.ReadBodyAsync(${request}, typeof(${nonNull}), ${String(required)}, ${cancellationToken}))${required ? '!' : ''}`,
+        s<Builder>`(${type})(await ${support()}.ReadBodyAsync(${request}, typeof(${nonNull}), ${String(required)}, ${cancellationToken}${itemsNullable}))${required ? '!' : ''}`,
     },
   };
+}
+
+/** Whether a collection or dictionary type may hold null items; `true` for any other type. */
+function areItemsNullable(type: Reference): boolean {
+  const { list, iReadOnlyList, dictionary, iReadOnlyDictionary } = cs.refs.system;
+  if (![list, iReadOnlyList, dictionary, iReadOnlyDictionary].some((x) => x.matches(type))) return true;
+  const item = type.generics.at(-1);
+  return !(item instanceof cs.Reference) || item.nullable;
 }
 
 function getParameterPlan(
