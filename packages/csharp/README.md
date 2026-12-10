@@ -263,7 +263,9 @@ in the `FastEndpoints` directory.
 A request the controllers, minimal APIs or FastEndpoints generators cannot bind (an unreadable body or an invalid
 parameter) is answered with its status code and the error message as plain text. To answer with the error body your
 specification declares instead, implement `CreateErrorBody` in a partial class `ApiRequestSupport` of the same
-namespace. The body you assign is written as JSON; leaving it `null` keeps the plain-text answer.
+namespace. The body you assign is written as JSON: a `Microsoft.AspNetCore.Mvc.ProblemDetails` (or a subclass such as
+`HttpValidationProblemDetails`) with the content type `application/problem+json` of RFC 9457, any other body with
+`application/json`. Leaving it `null` keeps the plain-text answer.
 
 ```csharp
 namespace OpenApi.Generated.Controllers;

@@ -164,6 +164,24 @@ public static class CaseData
     }
 }
 
+/// <summary>
+/// The body each framework's <c>ApiRequestSupport.CreateErrorBody</c> answers a request that cannot be bound with: an
+/// RFC 9457 problem with an extension (<c>traceId</c>) and validation errors, so the test can see that both are written
+/// at the top level, that the unset members are left out and that it is sent as <c>application/problem+json</c>.
+/// </summary>
+public static class GoastProblem
+{
+    public static HttpValidationProblemDetails Create(HttpContext context, string message, int statusCode)
+    {
+        return new HttpValidationProblemDetails(new Dictionary<string, string[]> { ["body"] = new[] { message } })
+        {
+            Status = statusCode,
+            Detail = message,
+            Extensions = { ["traceId"] = context.TraceIdentifier },
+        };
+    }
+}
+
 /// <summary>The application shell shared by the three frameworks: port, readiness and failure rendering.</summary>
 public static class GoastHost
 {

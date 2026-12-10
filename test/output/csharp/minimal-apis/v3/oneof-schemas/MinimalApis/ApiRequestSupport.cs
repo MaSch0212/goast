@@ -38,7 +38,9 @@ public static partial class ApiRequestSupport
     /// <summary>
     /// Supplies the body to answer a request that cannot be bound with, such as the error response the API declares
     /// for it. Implement it in a partial class of the same name and namespace and assign <paramref name="body"/>;
-    /// left <c>null</c>, the request is answered with the message of the exception as text.
+    /// left <c>null</c>, the request is answered with the message of the exception as text. A
+    /// <c>Microsoft.AspNetCore.Mvc.ProblemDetails</c> is written as <c>application/problem+json</c>, any other body
+    /// as <c>application/json</c>.
     /// </summary>
     static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body);
     /// <summary>
