@@ -683,6 +683,78 @@ describe('DefaultCSharpModelGenerator', () => {
       expect(code).toContain('Enumerable.Select(nested.MemberNames, member => $"byName[{entry0.Key}].{member}")');
     });
 
+    it('rejects a null entry of a list or dictionary whose item schema is not nullable', () => {
+      const pet = createSchema('Pet', {
+        properties: createProperties({ name: createString('name', { maxLength: 3 }) }),
+      });
+      const list = (name: string, items: ApiSchema) => createSchema(name, { kind: 'array', type: 'array', items });
+      const code = render(
+        owner({
+          pets: list('pets', pet),
+          tags: list('tags', createString('tag')),
+          labels: createSchema('labels', { additionalProperties: createString('label') }),
+          grid: list('grid', list('row', pet)),
+        }),
+        [pet],
+      );
+
+      expect(code).toContain(
+        [
+          '            for (var i0 = 0; i0 < pets.Count; i0++)',
+          '            {',
+          '                if (pets[i0] is { } item0)',
+          '                {',
+          '                    foreach (var nested in item0.Validate(validationContext))',
+          '                    {',
+          '                        yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"pets[{i0}].{member}")]);',
+          '                    }',
+          '                }',
+          '                else',
+          '                {',
+          '                    yield return new ValidationResult("Must not be null.", [$"pets[{i0}]"]);',
+          '                }',
+          '            }',
+        ].join('\n'),
+      );
+      expect(code).toContain(
+        [
+          '                if (tags[i0] is null)',
+          '                {',
+          '                    yield return new ValidationResult("Must not be null.", [$"tags[{i0}]"]);',
+          '                }',
+        ].join('\n'),
+      );
+      expect(code).toContain('if (entry0.Value is null)');
+      expect(code).toContain('yield return new ValidationResult("Must not be null.", [$"labels[{entry0.Key}]"]);');
+      expect(code).toContain('yield return new ValidationResult("Must not be null.", [$"grid[{i0}]"]);');
+      expect(code).toContain('yield return new ValidationResult("Must not be null.", [$"grid[{i0}][{i1}]"]);');
+    });
+
+    it('accepts a null entry of a list whose item schema is nullable, or whose items are values', () => {
+      const pet = createSchema('Pet', {
+        properties: createProperties({ name: createString('name', { maxLength: 3 }) }),
+      });
+      const list = (name: string, items: ApiSchema) => createSchema(name, { kind: 'array', type: 'array', items });
+      const code = render(
+        owner({
+          pets: list(
+            'pets',
+            createSchema('oneOf', { kind: 'oneOf', oneOf: [pet, createSchema('n', { kind: 'null' })] }),
+          ),
+          tags: list('tags', createString('tag', { nullable: true })),
+          ids: list('ids', createString('id', { format: 'uuid' })),
+          counts: list('counts', createInteger('count')),
+        }),
+        [pet],
+      );
+
+      expect(code).toContain('if (pets[i0] is { } item0)');
+      expect(code).not.toContain('Must not be null.');
+      expect(code).not.toContain('tags[');
+      expect(code).not.toContain('ids[');
+      expect(code).not.toContain('counts[');
+    });
+
     it('validates the base record first in a subtype, which overrides the virtual method of the base', () => {
       const { base, dog, all } = createImplicitShape();
 

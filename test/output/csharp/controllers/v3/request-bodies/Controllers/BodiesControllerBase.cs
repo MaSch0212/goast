@@ -129,7 +129,7 @@ public abstract class BodiesControllerBase : ControllerBase
         IReadOnlyList<Payload> body = default!;
         try
         {
-            body = (IReadOnlyList<Payload>)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(IReadOnlyList<Payload>), true, cancellationToken))!;
+            body = (IReadOnlyList<Payload>)(await ApiRequestSupport.ReadBodyAsync(Request, typeof(IReadOnlyList<Payload>), true, cancellationToken, itemsNullable: false))!;
         }
         catch (ApiRequestException requestException)
         {

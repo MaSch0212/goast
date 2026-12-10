@@ -198,7 +198,7 @@ public static class BodiesApiEndpointRouteBuilderExtensions
         IReadOnlyList<Payload> body = default!;
         try
         {
-            body = (IReadOnlyList<Payload>)(await ApiRequestSupport.ReadBodyAsync(request, typeof(IReadOnlyList<Payload>), true, cancellationToken))!;
+            body = (IReadOnlyList<Payload>)(await ApiRequestSupport.ReadBodyAsync(request, typeof(IReadOnlyList<Payload>), true, cancellationToken, itemsNullable: false))!;
         }
         catch (ApiRequestException requestException)
         {

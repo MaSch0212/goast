@@ -23,6 +23,59 @@ public sealed record ObjectWithArrayProperties : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (Strings is { } strings)
+        {
+            for (var i0 = 0; i0 < strings.Count; i0++)
+            {
+                if (strings[i0] is null)
+                {
+                    yield return new ValidationResult("Must not be null.", [$"strings[{i0}]"]);
+                }
+            }
+        }
+
+        if (Refs is { } refs)
+        {
+            for (var i0 = 0; i0 < refs.Count; i0++)
+            {
+                if (refs[i0] is { } item0)
+                {
+                    for (var i1 = 0; i1 < item0.Count; i1++)
+                    {
+                        if (item0[i1] is null)
+                        {
+                            yield return new ValidationResult("Must not be null.", [$"refs[{i0}][{i1}]"]);
+                        }
+                    }
+                }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"refs[{i0}]"]);
+                }
+            }
+        }
+
+        if (Nested is { } nestedValue)
+        {
+            for (var i0 = 0; i0 < nestedValue.Count; i0++)
+            {
+                if (nestedValue[i0] is { } item0)
+                {
+                    for (var i1 = 0; i1 < item0.Count; i1++)
+                    {
+                        if (item0[i1] is null)
+                        {
+                            yield return new ValidationResult("Must not be null.", [$"nested[{i0}][{i1}]"]);
+                        }
+                    }
+                }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"nested[{i0}]"]);
+                }
+            }
+        }
+
         yield break;
     }
 }

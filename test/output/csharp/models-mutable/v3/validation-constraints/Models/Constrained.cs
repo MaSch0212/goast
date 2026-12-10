@@ -158,6 +158,13 @@ public sealed record Constrained : IValidatableObject
             {
                 yield return new ValidationResult("Must have at most 3 items.", ["tags"]);
             }
+            for (var i0 = 0; i0 < tags.Count; i0++)
+            {
+                if (tags[i0] is null)
+                {
+                    yield return new ValidationResult("Must not be null.", [$"tags[{i0}]"]);
+                }
+            }
         }
 
         if (Child is { } child)
@@ -179,6 +186,10 @@ public sealed record Constrained : IValidatableObject
                         yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"children[{i0}].{member}")]);
                     }
                 }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"children[{i0}]"]);
+                }
             }
         }
 
@@ -197,7 +208,15 @@ public sealed record Constrained : IValidatableObject
                                 yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"grid[{i0}][{i1}].{member}")]);
                             }
                         }
+                        else
+                        {
+                            yield return new ValidationResult("Must not be null.", [$"grid[{i0}][{i1}]"]);
+                        }
                     }
+                }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"grid[{i0}]"]);
                 }
             }
         }
@@ -212,6 +231,10 @@ public sealed record Constrained : IValidatableObject
                     {
                         yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"byKey[{entry0.Key}].{member}")]);
                     }
+                }
+                else
+                {
+                    yield return new ValidationResult("Must not be null.", [$"byKey[{entry0.Key}]"]);
                 }
             }
         }

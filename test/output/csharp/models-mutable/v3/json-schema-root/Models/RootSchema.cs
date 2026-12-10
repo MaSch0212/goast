@@ -31,6 +31,17 @@ public sealed record RootSchema : IValidatableObject
             }
         }
 
+        if (Tags is { } tags)
+        {
+            for (var i0 = 0; i0 < tags.Count; i0++)
+            {
+                if (tags[i0] is null)
+                {
+                    yield return new ValidationResult("Must not be null.", [$"tags[{i0}]"]);
+                }
+            }
+        }
+
         yield break;
     }
 }
