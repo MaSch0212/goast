@@ -88,6 +88,32 @@ Generates records for every schema of the specification. Output: `<rootNamespace
 | `oneOfBehavior`           | `'treat-as-any-of'`      | `'treat-as-any-of'` or `'treat-as-all-of'`: how `oneOf` schemas are treated.                                                                                                                                                                                                                 |
 | `emptyObjectTypeBehavior` | `'generate-empty-class'` | `'use-any'` (use `JsonElement`) or `'generate-empty-class'` for `object` schemas without properties.                                                                                                                                                                                         |
 | `addDataAnnotations`      | `true`                   | Whether to add `System.ComponentModel.DataAnnotations` attributes (`[StringLength]`, `[Range]`, ...) and implement `IValidatableObject` with the same checks, as generated code without reflection. The server generators validate request bodies through it and answer violations with 400. |     |
+| `typeMappings`            | `{}`                     | Schemas that stand for an existing type instead of a generated model, keyed by component name. See [Mapping schemas to existing types](#mapping-schemas-to-existing-types).                                                                                                                  |
+
+#### Mapping schemas to existing types
+
+`typeMappings` declares that a schema stands for a type that already exists, so no model is generated for it. A service
+answering errors with RFC 9457 problems, for example, already has ASP.NET Core's `ProblemDetails`:
+
+```typescript
+new OpenApiGenerator({ outputDir: '.api' })
+  .useType(CSharpModelsGenerator, {
+    typeMappings: { ProblemDetail: 'Microsoft.AspNetCore.Mvc.ProblemDetails' },
+  })
+  .useType(CSharpControllersGenerator);
+```
+
+No `ProblemDetail.cs` is written, and every reference to the schema uses
+`global::Microsoft.AspNetCore.Mvc.ProblemDetails`: properties of other models, array items, dictionary values, and the
+request and response bodies of the services generators.
+
+- The key is the name under `components/schemas` (`definitions` in Swagger 2.0). When several specification files define
+  a schema of that name, all of them are mapped. Inline schemas cannot be mapped.
+- The value is a fully qualified type name, written with `global::` so it cannot clash with a type of the same name in
+  another imported namespace (such as `FastEndpoints.ProblemDetails`). For a type a name cannot express, such as a
+  generic type, pass a `cs.Reference` instead.
+- The mapping is never inferred from a name, a shape or a media type: the existing type must match the schema on the
+  wire. A key that names no component schema, or a name without a namespace, fails the generation.
 
 Example output (`Models/Pet.cs`, shortened):
 

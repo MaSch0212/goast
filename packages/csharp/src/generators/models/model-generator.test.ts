@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type ApiSchema, defaultOpenApiGeneratorConfig } from '@goast/core';
 
+import { cs } from '../../ast/index.ts';
 import { CSharpFileBuilder } from '../../file-builder.ts';
 import { DefaultCSharpModelGenerator } from './model-generator.ts';
 import { defaultCSharpModelsGeneratorConfig } from './models.ts';
-import type { CSharpModelGeneratorContext } from './models.ts';
+import type { CSharpModelGeneratorContext, CSharpModelGeneratorOutput } from './models.ts';
 
 const config = { ...defaultOpenApiGeneratorConfig, ...defaultCSharpModelsGeneratorConfig, newLine: '\n' };
 const namespace = `${config.rootNamespace}${config.namespaceSuffix}`;
@@ -851,6 +852,75 @@ describe('DefaultCSharpModelGenerator', () => {
       expect(
         propertyDeclarations(new TestModelGenerator().renderDeclaration(holder, [holder])).map((p) => p.name),
       ).toEqual(['A', 'B']);
+    });
+  });
+  describe('typeMappings', () => {
+    const problemDetails = 'global::Microsoft.AspNetCore.Mvc.ProblemDetails';
+    const typeMappings = { ProblemDetail: 'Microsoft.AspNetCore.Mvc.ProblemDetails' };
+
+    function createProblem(): ApiSchema {
+      return createSchema('ProblemDetail', { properties: createProperties({ title: createString('title') }) });
+    }
+
+    it('writes no file for a mapped schema and returns the mapped type', () => {
+      const problem = createProblem();
+      const writeToFile = vi.spyOn(CSharpFileBuilder.prototype, 'writeToFile').mockImplementation(() => {});
+      try {
+        const output = new TestModelGenerator().generate({
+          ...createContext([problem], { typeMappings }),
+          schema: problem,
+        }) as CSharpModelGeneratorOutput;
+
+        expect(writeToFile).not.toHaveBeenCalled();
+        const builder = new CSharpFileBuilder(namespace, config);
+        builder.append(output.type);
+        expect(builder.toString(false)).toBe(problemDetails);
+      } finally {
+        writeToFile.mockRestore();
+      }
+    });
+
+    it('declares no type for a mapped schema', () => {
+      const problem = createProblem();
+
+      expect(new TestModelGenerator().willDeclareType(problem, [problem], { typeMappings })).toBe(false);
+      expect(new TestModelGenerator().willDeclareType(problem, [problem])).toBe(true);
+    });
+
+    it('types a property with the mapped type, non-nullable when required and nullable otherwise', () => {
+      const problem = createProblem();
+      const report = createSchema('Report', {
+        properties: createProperties({ problem, lastProblem: problem }),
+        required: new Set(['problem']),
+      });
+
+      const code = new TestModelGenerator().renderDeclaration(report, [report, problem], { typeMappings });
+
+      expect(propertyDeclarations(code)).toEqual([
+        { name: 'Problem', type: problemDetails, required: true },
+        { name: 'LastProblem', type: `${problemDetails}?`, required: false },
+      ]);
+    });
+
+    it('uses the mapped type for array items and dictionary values', () => {
+      const problem = createProblem();
+      const generator = new TestModelGenerator();
+      const array = createSchema('Problems', { kind: 'array', type: 'array', items: problem });
+      const map = createSchema('ProblemsByCode', { additionalProperties: problem });
+
+      expect(generator.renderType(array, [problem], { typeMappings })).toBe(`IReadOnlyList<${problemDetails}>`);
+      expect(generator.renderType(map, [problem], { typeMappings })).toBe(
+        `IReadOnlyDictionary<string, ${problemDetails}>`,
+      );
+    });
+
+    it('writes a cs.Reference mapping as given, with a using for its namespace', () => {
+      const problem = createProblem();
+      const envelope = cs.reference('Envelope', 'Acme.Contracts', { generics: [cs.refs.system.string()] });
+
+      expect(
+        new TestModelGenerator().renderType(problem, [problem], { typeMappings: { ProblemDetail: envelope } }),
+      ).toBe('Envelope<string>');
     });
   });
 });

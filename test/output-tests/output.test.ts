@@ -13,6 +13,7 @@ for (const profile of profiles) {
   describe(`${profile.language}/${profile.name}`, () => {
     for (const spec of specs) {
       if (profile.versions !== 'all' && !profile.versions.includes(spec.versionDir)) continue;
+      if (profile.specs && !profile.specs.includes(spec.name)) continue;
 
       it(`${spec.versionDir}/${spec.name}`, async () => {
         const baseDir = join(snapshotRootDir, profile.language, profile.name, spec.versionDir);

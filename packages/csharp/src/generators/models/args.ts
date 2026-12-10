@@ -30,6 +30,10 @@ export type GetGeneratedType = {
   nullable?: boolean;
 };
 
+export type GetMappedType = {
+  schema: ApiSchema;
+};
+
 export type GetAdditionalPropertiesType = {
   schema: ApiSchema<'object'>;
 };
