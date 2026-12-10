@@ -2,13 +2,34 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record RefsSharedInArray
+public sealed record RefsSharedInArray : IValidatableObject
 {
     [JsonPropertyName("things")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<SharedThing>? Things { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Things is { } things)
+        {
+            for (var i0 = 0; i0 < things.Count; i0++)
+            {
+                if (things[i0] is { } item0)
+                {
+                    foreach (var nested in item0.Validate(validationContext))
+                    {
+                        yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"things[{i0}].{member}")]);
+                    }
+                }
+            }
+        }
+
+        yield break;
+    }
 }

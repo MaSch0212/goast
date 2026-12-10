@@ -2,12 +2,14 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record ObjectWithPropertiesAllOf
+public sealed record ObjectWithPropertiesAllOf : IValidatableObject
 {
     [JsonPropertyName("a")]
     public required string A { get; set; }
@@ -62,4 +64,33 @@ public sealed record ObjectWithPropertiesAllOf
 
     [JsonPropertyName("r")]
     public required Schema46 R { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (F is { } f)
+        {
+            foreach (var nested in f.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"f.{member}")]);
+            }
+        }
+
+        if (L is { } l)
+        {
+            foreach (var nested in l.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"l.{member}")]);
+            }
+        }
+
+        if (R is { } r)
+        {
+            foreach (var nested in r.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"r.{member}")]);
+            }
+        }
+
+        yield break;
+    }
 }

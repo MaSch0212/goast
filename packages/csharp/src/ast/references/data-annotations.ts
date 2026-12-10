@@ -17,3 +17,16 @@ export const emailAddress: CsReferenceFactory = csReference.factory(
   'EmailAddress',
   'System.ComponentModel.DataAnnotations',
 );
+
+export const validatableObject: CsReferenceFactory = csReference.factory(
+  'IValidatableObject',
+  'System.ComponentModel.DataAnnotations',
+);
+export const validationResult: CsReferenceFactory = csReference.factory(
+  'ValidationResult',
+  'System.ComponentModel.DataAnnotations',
+);
+export const validationContext: CsReferenceFactory = csReference.factory(
+  'ValidationContext',
+  'System.ComponentModel.DataAnnotations',
+);

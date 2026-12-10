@@ -55,6 +55,20 @@ export function toCSharpStringLiteral(value: Nullable<string>): string {
 }
 
 /**
+ * A C# interpolated string literal (`$"..."`) of literal text and expressions. The text is escaped, braces included, and
+ * each expression is written as-is inside `{...}`.
+ * @example toCSharpInterpolatedString(['items[', { expression: 'i' }, '].name']) // $"items[{i}].name"
+ */
+export function toCSharpInterpolatedString(parts: (string | { expression: string })[]): string {
+  const text = parts
+    .map((x) =>
+      typeof x === 'string' ? escapeCSharpString(x).replace(/\{/g, '{{').replace(/\}/g, '}}') : `{${x.expression}}`,
+    )
+    .join('');
+  return `$"${text}"`;
+}
+
+/**
  * Turns an (already cased) name into a valid C# identifier: a leading digit gets a `_` prefix and reserved keywords
  * are escaped with `@`.
  */

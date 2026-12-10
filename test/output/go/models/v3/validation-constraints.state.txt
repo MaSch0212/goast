@@ -1,0 +1,584 @@
+{
+  go: {
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained',
+        fields: {
+          'odd {name}': {
+            name: 'OddName',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'Child',
+                packageName: 'api',
+                typeArguments: []
+              }
+            }
+          },
+          big: {
+            name: 'Big',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'int64',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          byKey: {
+            name: 'ByKey',
+            type: GoMap {
+              inject: {},
+              keyType: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              },
+              valueType: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'Child',
+                packageName: 'api',
+                typeArguments: []
+              }
+            }
+          },
+          child: {
+            name: 'Child',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'Child',
+                packageName: 'api',
+                typeArguments: []
+              }
+            }
+          },
+          children: {
+            name: 'Children',
+            type: GoSlice {
+              elementType: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'Child',
+                packageName: 'api',
+                typeArguments: []
+              },
+              inject: {}
+            }
+          },
+          code: {
+            name: 'Code',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          count: {
+            name: 'Count',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'int',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          grid: {
+            name: 'Grid',
+            type: GoSlice {
+              elementType: GoSlice {
+                elementType: GoReference {
+                  importPath: 'example.com/generated/api',
+                  inject: {},
+                  name: 'Child',
+                  packageName: 'api',
+                  typeArguments: []
+                },
+                inject: {}
+              },
+              inject: {}
+            }
+          },
+          mail: {
+            name: 'Mail',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          motto: {
+            name: 'Motto',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          name: {
+            name: 'Name',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          },
+          nickname: {
+            name: 'Nickname',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          optionalChild: {
+            name: 'OptionalChild',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: 'example.com/generated/api',
+                inject: {},
+                name: 'Child',
+                packageName: 'api',
+                typeArguments: []
+              }
+            }
+          },
+          ratio: {
+            name: 'Ratio',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'float64',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          },
+          tags: {
+            name: 'Tags',
+            type: GoSlice {
+              elementType: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              },
+              inject: {}
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Constrained',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/tags',
+        type: GoSlice {
+          elementType: GoReference {
+            importPath: null,
+            inject: {},
+            name: 'string',
+            packageName: null,
+            typeArguments: []
+          },
+          inject: {}
+        }
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/tags/items',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child/properties/label',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/children',
+        type: GoSlice {
+          elementType: GoReference {
+            importPath: 'example.com/generated/api',
+            inject: {},
+            name: 'Child',
+            packageName: 'api',
+            typeArguments: []
+          },
+          inject: {}
+        }
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/grid',
+        type: GoSlice {
+          elementType: GoSlice {
+            elementType: GoReference {
+              importPath: 'example.com/generated/api',
+              inject: {},
+              name: 'Child',
+              packageName: 'api',
+              typeArguments: []
+            },
+            inject: {}
+          },
+          inject: {}
+        }
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/grid/items',
+        type: GoSlice {
+          elementType: GoReference {
+            importPath: 'example.com/generated/api',
+            inject: {},
+            name: 'Child',
+            packageName: 'api',
+            typeArguments: []
+          },
+          inject: {}
+        }
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/name',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/byKey',
+        type: GoMap {
+          inject: {},
+          keyType: GoReference {
+            importPath: null,
+            inject: {},
+            name: 'string',
+            packageName: null,
+            typeArguments: []
+          },
+          valueType: GoReference {
+            importPath: 'example.com/generated/api',
+            inject: {},
+            name: 'Child',
+            packageName: 'api',
+            typeArguments: []
+          }
+        }
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/optionalChild',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoPointer {
+              inject: {},
+              type: GoReference {
+                importPath: null,
+                inject: {},
+                name: 'string',
+                packageName: null,
+                typeArguments: []
+              }
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'ConstrainedOptionalChild',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-24': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        fields: {
+          label: {
+            name: 'Label',
+            type: GoReference {
+              importPath: null,
+              inject: {},
+              name: 'string',
+              packageName: null,
+              typeArguments: []
+            }
+          }
+        },
+        type: GoReference {
+          importPath: 'example.com/generated/api',
+          inject: {},
+          name: 'Child',
+          packageName: 'api',
+          typeArguments: []
+        }
+      },
+      'schema-25': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/optionalChild/oneOf/1',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'any',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/nickname',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/motto',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/mail',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/code',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'string',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/count',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'int',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/big',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'int64',
+          packageName: null,
+          typeArguments: []
+        }
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/ratio',
+        type: GoReference {
+          importPath: null,
+          inject: {},
+          name: 'float64',
+          packageName: null,
+          typeArguments: []
+        }
+      }
+    }
+  }
+}

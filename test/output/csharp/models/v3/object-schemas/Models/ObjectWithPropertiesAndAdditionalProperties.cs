@@ -2,12 +2,14 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record ObjectWithPropertiesAndAdditionalProperties
+public sealed record ObjectWithPropertiesAndAdditionalProperties : IValidatableObject
 {
     [JsonPropertyName("a")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -35,4 +37,17 @@ public sealed record ObjectWithPropertiesAndAdditionalProperties
 
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (F is { } f)
+        {
+            foreach (var nested in f.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"f.{member}")]);
+            }
+        }
+
+        yield break;
+    }
 }

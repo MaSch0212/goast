@@ -4,6 +4,7 @@ import {
   escapeCSharpKeyword,
   escapeCSharpString,
   isCSharpKeyword,
+  toCSharpInterpolatedString,
   toCSharpPropertyName,
   toCSharpStringLiteral,
 } from './utils.ts';
@@ -45,6 +46,22 @@ describe('toCSharpPropertyName', () => {
 
   it('should keep valid names', () => {
     expect(toCSharpPropertyName('firstName')).toBe('firstName');
+  });
+});
+
+describe('toCSharpInterpolatedString', () => {
+  it('writes literal text and expressions', () => {
+    expect(toCSharpInterpolatedString(['items[', { expression: 'i' }, '].name'])).toBe('$"items[{i}].name"');
+  });
+
+  it('escapes the text, doubling its braces', () => {
+    expect(toCSharpInterpolatedString(['odd {name} "x"\n', { expression: 'entry.Key' }])).toBe(
+      '$"odd {{name}} \\"x\\"\\n{entry.Key}"',
+    );
+  });
+
+  it('writes an empty string for no parts', () => {
+    expect(toCSharpInterpolatedString([])).toBe('$""');
   });
 });
 

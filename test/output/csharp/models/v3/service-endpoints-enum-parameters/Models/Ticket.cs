@@ -2,11 +2,12 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record Ticket
+public sealed record Ticket : IValidatableObject
 {
     [JsonPropertyName("id")]
     public required string Id { get; init; }
@@ -16,4 +17,9 @@ public sealed record Ticket
 
     [JsonPropertyName("tags")]
     public IReadOnlyList<string> Tags { get; init; } = ["new"];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        yield break;
+    }
 }

@@ -1,4 +1,6 @@
-import type { ApiSchema, ApiSchemaProperty } from '@goast/core';
+import type { ApiSchema, ApiSchemaProperty, AppendValue } from '@goast/core';
+
+import type { CSharpFileBuilder } from '../../file-builder.ts';
 
 export type GetFileContent = object;
 
@@ -95,6 +97,26 @@ export type GetJsonEnumAttributes = {
 
 export type GetObsoleteAttribute = {
   schema: ApiSchema;
+};
+
+export type GetValidation = {
+  schema: ApiSchema<'object'>;
+  properties: ApiSchemaProperty[];
+  /** The C# names of the properties, index-aligned. */
+  names: string[];
+  isBase: boolean;
+  hasBase: boolean;
+};
+
+export type GetPropertyChecks = {
+  schema: ApiSchema<'object'>;
+  property: ApiSchemaProperty;
+  /** The local the non-null value of the property is bound to. */
+  local: string;
+  /** The names of the members of the record, to which the names of new fields are added. */
+  memberNames: Set<string>;
+  /** The fields the checks need, such as a `Regex`, to which they are added. */
+  fields: AppendValue<CSharpFileBuilder>[];
 };
 
 export type GetDataAnnotationAttributes = {

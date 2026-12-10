@@ -2,11 +2,13 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record AllOfTwoRefs
+public sealed record AllOfTwoRefs : IValidatableObject
 {
     [JsonPropertyName("id")]
     public required string Id { get; init; }
@@ -18,4 +20,9 @@ public sealed record AllOfTwoRefs
     [JsonPropertyName("createdAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? CreatedAt { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        yield break;
+    }
 }

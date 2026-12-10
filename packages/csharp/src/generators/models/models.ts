@@ -47,7 +47,9 @@ export type CSharpModelsGeneratorConfig = CSharpGeneratorConfig & {
 
   /**
    * Whether to add `System.ComponentModel.DataAnnotations` attributes (`[StringLength]`, `[Range]`, ...) to generated
-   * models.
+   * models, and to implement `IValidatableObject` in them: a generated `Validate` method checks the same constraints
+   * without reflection and validates the records a model holds. The generated server code validates request bodies
+   * through it.
    * @default true
    */
   addDataAnnotations: boolean;
