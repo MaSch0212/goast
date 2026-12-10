@@ -116,6 +116,25 @@ public sealed record Pet
 }
 ```
 
+### JSON options of the server generators
+
+The controllers, minimal APIs and FastEndpoints generators read and write bodies with the options of a generated
+`ApiJsonSupport` class: the web defaults of `System.Text.Json`, out-of-order metadata properties and
+`RespectNullableAnnotations`, so a `null` for a required, non-nullable property is answered with 400. The class is
+`partial`: implement `ConfigureOptions` in a partial class of the same name and namespace to add settings or converters.
+
+```csharp
+namespace OpenApi.Generated.Controllers;
+
+public static partial class ApiJsonSupport
+{
+    static partial void ConfigureOptions(JsonSerializerOptions options)
+    {
+        options.Converters.Add(new JsonStringEnumConverter());
+    }
+}
+```
+
 ### CSharpControllersGenerator
 
 Generates one abstract `<Service>ControllerBase` per service, with an ASP.NET Core action for every operation. Output:
