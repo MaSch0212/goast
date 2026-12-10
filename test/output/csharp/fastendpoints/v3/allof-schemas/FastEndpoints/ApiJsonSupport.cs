@@ -12,20 +12,28 @@ using System.Threading.Tasks;
 namespace OpenApi.Generated.FastEndpoints;
 
 /// <summary>
-/// The JSON settings shared by all generated server code.
+/// The JSON settings shared by all generated server code. Implement the partial method ConfigureOptions in a partial class of the same name and namespace to change them.
 /// </summary>
-public static class ApiJsonSupport
+public static partial class ApiJsonSupport
 {
     private static readonly ConcurrentDictionary<Type, Type> SerializedTypes = new();
     /// <summary>The options every request body is deserialized and every response body is serialized with.</summary>
     public static JsonSerializerOptions Options { get; } = CreateOptions();
     private static JsonSerializerOptions CreateOptions()
     {
-        return new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
             AllowOutOfOrderMetadataProperties = true,
+            RespectNullableAnnotations = true,
         };
+        ConfigureOptions(options);
+        return options;
     }
+    /// <summary>
+    /// Configures the options further, once they are created: settings, converters and so on. Implement it in a
+    /// partial class of the same name and namespace.
+    /// </summary>
+    static partial void ConfigureOptions(JsonSerializerOptions options);
     /// <summary>
     /// The type to serialize a value of <paramref name="type"/> as. For a subtype of a polymorphic
     /// (<c>[JsonPolymorphic]</c>) base record this is the base, because the discriminator is only written when the

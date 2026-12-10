@@ -24,7 +24,13 @@ function dedent(text: string): string {
 const code = (strings: TemplateStringsArray, ...substitutions: string[]): string =>
   dedent(String.raw({ raw: strings.raw }, ...substitutions));
 
-function supportClass(name: string, doc: string, usings: string[], members: string[]): SupportClass {
+function supportClass(
+  name: string,
+  doc: string,
+  usings: string[],
+  members: string[],
+  options: { partial?: boolean } = {},
+): SupportClass {
   return {
     name,
     usings,
@@ -32,6 +38,7 @@ function supportClass(name: string, doc: string, usings: string[], members: stri
       doc: cs.doc(doc),
       accessModifier: 'public',
       static: true,
+      partial: options.partial,
       members,
     }),
   };
@@ -39,13 +46,15 @@ function supportClass(name: string, doc: string, usings: string[], members: stri
 
 /**
  * The JSON settings all generated server code serializes and deserializes with: the web defaults of
- * `System.Text.Json`, out-of-order metadata properties (so a polymorphic body may carry its discriminator anywhere)
- * and serialization through the polymorphic base type of a value, so the discriminator is written.
+ * `System.Text.Json`, out-of-order metadata properties (so a polymorphic body may carry its discriminator anywhere),
+ * nullable annotations respected (so a `null` for a non-nullable property is rejected) and serialization through the
+ * polymorphic base type of a value, so the discriminator is written. The class is partial: implementing
+ * `ConfigureOptions` in a part of its own adds settings and converters.
  */
 export function buildApiJsonSupportClass(name = 'ApiJsonSupport'): SupportClass {
   return supportClass(
     name,
-    'The JSON settings shared by all generated server code.',
+    'The JSON settings shared by all generated server code. Implement the partial method ConfigureOptions in a partial class of the same name and namespace to change them.',
     [
       'System',
       'System.Collections.Concurrent',
@@ -66,11 +75,21 @@ export function buildApiJsonSupportClass(name = 'ApiJsonSupport'): SupportClass 
       code`
         private static JsonSerializerOptions CreateOptions()
         {
-            return new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
             {
                 AllowOutOfOrderMetadataProperties = true,
+                RespectNullableAnnotations = true,
             };
+            ConfigureOptions(options);
+            return options;
         }
+      `,
+      code`
+        /// <summary>
+        /// Configures the options further, once they are created: settings, converters and so on. Implement it in a
+        /// partial class of the same name and namespace.
+        /// </summary>
+        static partial void ConfigureOptions(JsonSerializerOptions options);
       `,
       code`
         /// <summary>
@@ -110,6 +129,7 @@ export function buildApiJsonSupportClass(name = 'ApiJsonSupport'): SupportClass 
         }
       `,
     ],
+    { partial: true },
   );
 }
 
