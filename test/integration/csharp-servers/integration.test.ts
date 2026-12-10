@@ -34,7 +34,9 @@ for (const unit of SERVER_UNITS) {
         // to stop the container cannot leave assertions unrun.
         const responses = new Map<string, Awaited<ReturnType<typeof readResponse>>>();
         const failures = new Map<string, string>();
-        let requestError: { status: number; contentType: string | null; body: string } | undefined;
+        type RequestError = { status: number; contentType: string | null; body: string };
+        let requestError: RequestError | undefined;
+        let validationError: RequestError | undefined;
 
         await withServer(unit, async (baseUrl, container) => {
           for (const apiCase of cases) {
@@ -59,6 +61,24 @@ for (const unit of SERVER_UNITS) {
             status: response.status,
             contentType: response.headers.get('content-type'),
             body: await response.text(),
+          };
+
+          // A body that is read but not valid: a null item in a nested list and one in a top-level list of the body,
+          // whose violations `CreateErrorBody` lists one by one, keyed by their wire paths.
+          const invalid = await fetch(`${baseUrl}/pets`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer secret-token' },
+            body: JSON.stringify({
+              id: 'new2',
+              name: 'Rex',
+              friend: { id: 'f1', name: 'Pal', toys: [null] },
+              toys: [{ name: 'Ball' }, null],
+            }),
+          });
+          validationError = {
+            status: invalid.status,
+            contentType: invalid.headers.get('content-type'),
+            body: await invalid.text(),
           };
 
           // The server must still be up: if it died partway through, every later case recorded a transport failure
@@ -104,7 +124,21 @@ for (const unit of SERVER_UNITS) {
           detail: expect.stringMatching(/^The request body is not valid: /),
           traceId: expect.any(String),
         });
+        // Not a validation failure: the exception carries no violations, so the message is the only error.
         expect(problem.errors).toEqual({ body: [problem.detail] });
+
+        expect(validationError?.status, validationError?.body).toBe(400);
+        expect(validationError?.contentType).toBe('application/problem+json');
+        const validationProblem = JSON.parse(validationError!.body) as Record<string, unknown>;
+        expect(validationProblem).toMatchObject({
+          title: 'One or more validation errors occurred.',
+          status: 400,
+          detail: 'The request body is not valid: friend.toys[0]: Must not be null. toys[1]: Must not be null.',
+        });
+        expect(validationProblem.errors).toEqual({
+          'friend.toys[0]': ['Must not be null.'],
+          'toys[1]': ['Must not be null.'],
+        });
       },
       20 * 60 * 1000,
     );

@@ -146,19 +146,35 @@ export function buildApiRequestExceptionClass(name = 'ApiRequestException'): Sup
     members: [
       code`
         /// <summary>Creates the exception.</summary>
-        public ${name}(string message, int statusCode = 400, Exception? innerException = null)
+        public ${name}(
+            string message,
+            int statusCode = 400,
+            Exception? innerException = null,
+            IReadOnlyList<ValidationResult>? validationErrors = null)
             : base(message, innerException)
         {
             StatusCode = statusCode;
+            ValidationErrors = validationErrors ?? Array.Empty<ValidationResult>();
         }
       `,
       code`
         /// <summary>The HTTP status code the request is to be answered with.</summary>
         public int StatusCode { get; }
       `,
+      code`
+        /// <summary>
+        /// The violations of a request body that is not valid, each with the wire paths of its members (such as
+        /// <c>items[0].name</c>) as <see cref="ValidationResult.MemberNames"/>; empty for any other request error.
+        /// </summary>
+        public IReadOnlyList<ValidationResult> ValidationErrors { get; }
+      `,
     ],
   });
-  return { name, declaration, usings: ['System'] };
+  return {
+    name,
+    declaration,
+    usings: ['System', 'System.Collections.Generic', 'System.ComponentModel.DataAnnotations'],
+  };
 }
 
 /**
@@ -485,12 +501,13 @@ export function buildApiRequestSupportClass(
         /// <summary>
         /// Validates <paramref name="value"/> through its <see cref="IValidatableObject"/> implementation, in which the
         /// generated models check their constraints without reflection, or every item of a collection or dictionary,
-        /// and throws an <see cref="${exception}"/> (400) that lists every violation. A null item is one unless
+        /// and throws an <see cref="${exception}"/> (400) that lists every violation, named by the wire paths of its
+        /// members, in its message and its <c>ValidationErrors</c>. A null item is one unless
         /// <paramref name="itemsNullable"/>.
         /// </summary>
         public static void Validate(object? value, bool itemsNullable = true)
         {
-            var errors = new List<string>();
+            var errors = new List<ValidationResult>();
             switch (value)
             {
                 case IValidatableObject validatable:
@@ -505,7 +522,7 @@ export function buildApiRequestSupportClass(
                         }
                         else if (entry.Value is null && !itemsNullable)
                         {
-                            errors.Add($"[{entry.Key}]: Must not be null.");
+                            errors.Add(new ValidationResult("Must not be null.", new[] { $"[{entry.Key}]" }));
                         }
                     }
 
@@ -520,7 +537,7 @@ export function buildApiRequestSupportClass(
                         }
                         else if (item is null && !itemsNullable)
                         {
-                            errors.Add($"[{index}]: Must not be null.");
+                            errors.Add(new ValidationResult("Must not be null.", new[] { $"[{index}]" }));
                         }
 
                         index++;
@@ -531,12 +548,19 @@ export function buildApiRequestSupportClass(
 
             if (errors.Count > 0)
             {
-                throw new ${exception}($"The request body is not valid: {string.Join(" ", errors)}");
+                var messages = new List<string>();
+                foreach (var error in errors)
+                {
+                    var members = new List<string>(error.MemberNames);
+                    messages.Add(members.Count == 0 ? $"{error.ErrorMessage}" : $"{string.Join(", ", members)}: {error.ErrorMessage}");
+                }
+
+                throw new ${exception}($"The request body is not valid: {string.Join(" ", messages)}", 400, null, errors);
             }
         }
       `,
       code`
-        private static void AddErrors(IValidatableObject value, string prefix, List<string> errors)
+        private static void AddErrors(IValidatableObject value, string prefix, List<ValidationResult> errors)
         {
             foreach (var result in value.Validate(new ValidationContext(value)))
             {
@@ -546,7 +570,7 @@ export function buildApiRequestSupportClass(
                     members.Add(prefix + member);
                 }
 
-                errors.Add(members.Count == 0 ? $"{result.ErrorMessage}" : $"{string.Join(", ", members)}: {result.ErrorMessage}");
+                errors.Add(new ValidationResult(result.ErrorMessage, members));
             }
         }
       `,

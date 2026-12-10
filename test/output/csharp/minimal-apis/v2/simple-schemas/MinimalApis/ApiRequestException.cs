@@ -2,6 +2,8 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace OpenApi.Generated.MinimalApis;
 
@@ -11,11 +13,21 @@ namespace OpenApi.Generated.MinimalApis;
 public sealed class ApiRequestException : Exception
 {
     /// <summary>Creates the exception.</summary>
-    public ApiRequestException(string message, int statusCode = 400, Exception? innerException = null)
+    public ApiRequestException(
+        string message,
+        int statusCode = 400,
+        Exception? innerException = null,
+        IReadOnlyList<ValidationResult>? validationErrors = null)
         : base(message, innerException)
     {
         StatusCode = statusCode;
+        ValidationErrors = validationErrors ?? Array.Empty<ValidationResult>();
     }
     /// <summary>The HTTP status code the request is to be answered with.</summary>
     public int StatusCode { get; }
+    /// <summary>
+    /// The violations of a request body that is not valid, each with the wire paths of its members (such as
+    /// <c>items[0].name</c>) as <see cref="ValidationResult.MemberNames"/>; empty for any other request error.
+    /// </summary>
+    public IReadOnlyList<ValidationResult> ValidationErrors { get; }
 }
