@@ -85,9 +85,12 @@ describe('request error responses', () => {
     expect(responseSupport).toContain(
       'var errorBody = ApiRequestSupport.GetErrorBody(response.HttpContext, requestException);',
     );
-    expect(responseSupport).toContain(
-      'contentType = errorBody is null ? "text/plain; charset=utf-8" : "application/json";',
-    );
+    expect(responseSupport).toContain('null => "text/plain; charset=utf-8",');
+    expect(responseSupport).toContain('_ => "application/json",');
     expect(responseSupport).toContain('body = errorBody ?? requestException.Message;');
+  });
+
+  it('writes a supplied ProblemDetails body as application/problem+json', () => {
+    expect(responseSupport).toContain('ProblemDetails => "application/problem+json",');
   });
 });

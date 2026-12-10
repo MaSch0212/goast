@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace OpenApi.Generated.FastEndpoints;
 
@@ -23,7 +24,8 @@ public static class ApiResponseSupport
     /// Writes a response. A <see cref="Stream"/> body is copied as is, a <see cref="string"/> or
     /// <see cref="byte"/> array body of a non-JSON content type is written as text or bytes, and every other body is
     /// serialized as JSON. An <see cref="ApiRequestException"/> body is a request that cannot be bound: it is answered
-    /// with the body <see cref="ApiRequestSupport.GetErrorBody"/> supplies, as JSON, or with its message as text.
+    /// with the body <see cref="ApiRequestSupport.GetErrorBody"/> supplies, as JSON (<c>application/problem+json</c>
+    /// for a <see cref="ProblemDetails"/>), or with its message as text.
     /// </summary>
     public static async Task WriteAsync(
         HttpResponse response,
@@ -51,7 +53,12 @@ public static class ApiResponseSupport
         if (body is ApiRequestException requestException)
         {
             var errorBody = ApiRequestSupport.GetErrorBody(response.HttpContext, requestException);
-            contentType = errorBody is null ? "text/plain; charset=utf-8" : "application/json";
+            contentType = errorBody switch
+            {
+                null => "text/plain; charset=utf-8",
+                ProblemDetails => "application/problem+json",
+                _ => "application/json",
+            };
             body = errorBody ?? requestException.Message;
         }
 

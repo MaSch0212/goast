@@ -214,7 +214,9 @@ export function buildApiRequestSupportClass(
         /// <summary>
         /// Supplies the body to answer a request that cannot be bound with, such as the error response the API declares
         /// for it. Implement it in a partial class of the same name and namespace and assign <paramref name="body"/>;
-        /// left <c>null</c>, the request is answered with the message of the exception as text.
+        /// left <c>null</c>, the request is answered with the message of the exception as text. A
+        /// <c>Microsoft.AspNetCore.Mvc.ProblemDetails</c> is written as <c>application/problem+json</c>, any other body
+        /// as <c>application/json</c>.
         /// </summary>
         static partial void CreateErrorBody(HttpContext context, ${exception} exception, ref object? body);
       `,
@@ -682,6 +684,7 @@ export function buildApiResponseSupportClass(
       'System.Threading',
       'System.Threading.Tasks',
       'Microsoft.AspNetCore.Http',
+      'Microsoft.AspNetCore.Mvc',
     ],
     [
       code`
@@ -689,7 +692,8 @@ export function buildApiResponseSupportClass(
         /// Writes a response. A <see cref="Stream"/> body is copied as is, a <see cref="string"/> or
         /// <see cref="byte"/> array body of a non-JSON content type is written as text or bytes, and every other body is
         /// serialized as JSON. An <see cref="${exception}"/> body is a request that cannot be bound: it is answered
-        /// with the body <see cref="${requestSupport}.GetErrorBody"/> supplies, as JSON, or with its message as text.
+        /// with the body <see cref="${requestSupport}.GetErrorBody"/> supplies, as JSON (<c>application/problem+json</c>
+        /// for a <see cref="ProblemDetails"/>), or with its message as text.
         /// </summary>
         public static async Task WriteAsync(
             HttpResponse response,
@@ -717,7 +721,12 @@ export function buildApiResponseSupportClass(
             if (body is ${exception} requestException)
             {
                 var errorBody = ${requestSupport}.GetErrorBody(response.HttpContext, requestException);
-                contentType = errorBody is null ? "text/plain; charset=utf-8" : "application/json";
+                contentType = errorBody switch
+                {
+                    null => "text/plain; charset=utf-8",
+                    ProblemDetails => "application/problem+json",
+                    _ => "application/json",
+                };
                 body = errorBody ?? requestException.Message;
             }
 

@@ -34,6 +34,7 @@ for (const unit of SERVER_UNITS) {
         // to stop the container cannot leave assertions unrun.
         const responses = new Map<string, Awaited<ReturnType<typeof readResponse>>>();
         const failures = new Map<string, string>();
+        let requestError: { status: number; contentType: string | null; body: string } | undefined;
 
         await withServer(unit, async (baseUrl, container) => {
           for (const apiCase of cases) {
@@ -46,6 +47,19 @@ for (const unit of SERVER_UNITS) {
               failures.set(apiCase.id, describeTransportFailure(error));
             }
           }
+
+          // Not a case of the table, which the other server legs share: an unreadable body, which the generated code
+          // answers with the problem the implementations' `CreateErrorBody` supplies (`GoastProblem`).
+          const response = await fetch(`${baseUrl}/pets/abc`, {
+            method: 'PUT',
+            headers: { 'content-type': 'application/json' },
+            body: '{"name":',
+          });
+          requestError = {
+            status: response.status,
+            contentType: response.headers.get('content-type'),
+            body: await response.text(),
+          };
 
           // The server must still be up: if it died partway through, every later case recorded a transport failure
           // that says nothing about the generated code.
@@ -77,6 +91,20 @@ for (const unit of SERVER_UNITS) {
             { updateCommand: 'pnpm test:integration:csharp-servers' },
           );
         }
+
+        // Written through `ApiJsonSupport.Options`, the problem keeps its RFC 9457 shape: the extension and the errors
+        // at the top level, the unset `type` and `instance` left out.
+        expect(requestError?.status, requestError?.body).toBe(400);
+        expect(requestError?.contentType).toBe('application/problem+json');
+        const problem = JSON.parse(requestError!.body) as Record<string, unknown>;
+        expect(Object.keys(problem).sort()).toEqual(['detail', 'errors', 'status', 'title', 'traceId']);
+        expect(problem).toMatchObject({
+          title: 'One or more validation errors occurred.',
+          status: 400,
+          detail: expect.stringMatching(/^The request body is not valid: /),
+          traceId: expect.any(String),
+        });
+        expect(problem.errors).toEqual({ body: [problem.detail] });
       },
       20 * 60 * 1000,
     );
