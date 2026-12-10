@@ -2,11 +2,13 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record RootSchema
+public sealed record RootSchema : IValidatableObject
 {
     [JsonPropertyName("name")]
     public required string Name { get; init; }
@@ -18,4 +20,17 @@ public sealed record RootSchema
     [JsonPropertyName("tags")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Tags { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Address is { } address)
+        {
+            foreach (var nested in address.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"address.{member}")]);
+            }
+        }
+
+        yield break;
+    }
 }

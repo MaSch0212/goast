@@ -498,8 +498,8 @@ describe('DefaultCSharpModelGenerator', () => {
       expect(mutable).toContain('public required List<string> Tags { get; set; }');
     });
 
-    it('declares a sealed record', () => {
-      expect(render({})).toContain('public sealed record Pet;');
+    it('declares a sealed record, which validates itself', () => {
+      expect(render({})).toContain('public sealed record Pet : IValidatableObject');
     });
 
     it('sorts required properties before the ones with defaults before the optional ones', () => {
@@ -612,6 +612,111 @@ describe('DefaultCSharpModelGenerator', () => {
       const code = renderProperty(createString('value', { minLength: 1 }), { addDataAnnotations: false });
 
       expect(code).not.toContain('MinLength');
+    });
+  });
+
+  describe('validation', () => {
+    function render(schema: ApiSchema, all: ApiSchema[] = [schema], overrides = {}): string {
+      return new TestModelGenerator().renderDeclaration(schema, all, overrides);
+    }
+
+    function owner(properties: Record<string, ApiSchema>): ApiSchema {
+      return createSchema('Owner', { properties: createProperties(properties) });
+    }
+
+    it('implements IValidatableObject with the checks of the annotations, by wire name, without reflection', () => {
+      const code = render(
+        owner({
+          mail: createString('mail', { format: 'email' }),
+          code: createString('code', { pattern: '^a+$', minLength: 1, maxLength: 5 }),
+          count: createInteger('count', { minimum: 0, maximum: 10 }),
+          tags: createSchema('tags', { kind: 'array', type: 'array', items: createString('i'), minItems: 1 }),
+        }),
+      );
+
+      expect(code).toContain('public sealed record Owner : IValidatableObject');
+      expect(code).toContain('private static readonly Regex CodePattern = new Regex("^a+$");');
+      expect(code).toContain('public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)');
+      expect(code).toContain(
+        "if (mail.IndexOf('@') is var at && (at <= 0 || at == mail.Length - 1 || at != mail.LastIndexOf('@')) || mail.Contains('\\r') || mail.Contains('\\n'))",
+      );
+      expect(code).toContain('yield return new ValidationResult("Must be an email address.", ["mail"]);');
+      expect(code).toContain(
+        'if (code.Length > 0 && CodePattern.Match(code) is var match && !(match.Success && match.Index == 0 && match.Length == code.Length))',
+      );
+      expect(code).toContain('yield return new ValidationResult("Must match the pattern \'^a+$\'.", ["code"]);');
+      expect(code).toContain('if (code.Length < 1 || code.Length > 5)');
+      expect(code).toContain(
+        'yield return new ValidationResult("Must be between 1 and 5 characters long.", ["code"]);',
+      );
+      expect(code).toContain('if ((double)count < 0 || (double)count > 10)');
+      expect(code).toContain('yield return new ValidationResult("Must be between 0 and 10.", ["count"]);');
+      expect(code).toContain('if (tags.Count < 1)');
+      expect(code).toContain('yield return new ValidationResult("Must have at least 1 items.", ["tags"]);');
+      expect(code).toContain('if (Mail is { } mail)');
+      expect(code).toContain('if (Count is { } count)');
+      expect(code).toContain('yield break;');
+    });
+
+    it('validates nested records, in collections and dictionaries too, prefixing their member names', () => {
+      const pet = createSchema('Pet', {
+        properties: createProperties({ name: createString('name', { maxLength: 3 }) }),
+      });
+      const code = render(
+        owner({
+          pet,
+          pets: createSchema('pets', { kind: 'array', type: 'array', items: pet }),
+          byName: createSchema('byName', { additionalProperties: pet }),
+        }),
+        [pet],
+      );
+
+      expect(code).toContain('foreach (var nested in pet.Validate(validationContext))');
+      expect(code).toContain(
+        'yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"pet.{member}")]);',
+      );
+      expect(code).toContain('for (var i0 = 0; i0 < pets.Count; i0++)');
+      expect(code).toContain('if (pets[i0] is { } item0)');
+      expect(code).toContain('Enumerable.Select(nested.MemberNames, member => $"pets[{i0}].{member}")');
+      expect(code).toContain('foreach (var entry0 in byName)');
+      expect(code).toContain('Enumerable.Select(nested.MemberNames, member => $"byName[{entry0.Key}].{member}")');
+    });
+
+    it('validates the base record first in a subtype, which overrides the virtual method of the base', () => {
+      const { base, dog, all } = createImplicitShape();
+
+      expect(render(base, all)).toContain(
+        'public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)',
+      );
+      const subtype = render(dog, all);
+      expect(subtype).not.toContain('IValidatableObject');
+      expect(subtype).toContain(
+        'public override IEnumerable<ValidationResult> Validate(ValidationContext validationContext)',
+      );
+      expect(subtype).toContain('foreach (var nested in base.Validate(validationContext))');
+    });
+
+    it('escapes a local that is a C# keyword', () => {
+      const code = render(owner({ class: createString('class', { maxLength: 5 }) }));
+
+      expect(code).toContain('if (Class is { } @class)');
+      expect(code).toContain('if (@class.Length > 5)');
+    });
+
+    it('compares a fractional bound as a double', () => {
+      const code = render(owner({ ratio: createSchema('ratio', { kind: 'number', type: 'number', maximum: 1.5 }) }));
+
+      expect(code).toContain('if ((double)ratio > 1.5)');
+      expect(code).toContain('yield return new ValidationResult("Must be at most 1.5.", ["ratio"]);');
+    });
+
+    it('implements no validation when annotations are disabled', () => {
+      const code = render(owner({ code: createString('code', { minLength: 1 }) }), undefined, {
+        addDataAnnotations: false,
+      });
+
+      expect(code).not.toContain('IValidatableObject');
+      expect(code).not.toContain('Validate(');
     });
   });
 

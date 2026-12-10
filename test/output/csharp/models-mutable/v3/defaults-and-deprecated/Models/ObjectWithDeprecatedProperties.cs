@@ -2,11 +2,13 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record ObjectWithDeprecatedProperties
+public sealed record ObjectWithDeprecatedProperties : IValidatableObject
 {
     /// <summary>
     /// This property is deprecated.
@@ -20,4 +22,9 @@ public sealed record ObjectWithDeprecatedProperties
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [Obsolete]
     public string? NoDesc { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        yield break;
+    }
 }

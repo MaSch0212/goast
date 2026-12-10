@@ -87,3 +87,9 @@ export const valueTaskOf: CsGenericReferenceFactory<1> = csReference.genericFact
   'ValueTask',
   'System.Threading.Tasks',
 );
+
+// System.Linq
+export const enumerable: CsReferenceFactory = csReference.factory('Enumerable', 'System.Linq');
+
+// System.Text.RegularExpressions
+export const regex: CsReferenceFactory = csReference.factory('Regex', 'System.Text.RegularExpressions');

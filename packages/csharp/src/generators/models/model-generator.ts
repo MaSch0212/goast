@@ -4,6 +4,7 @@ import {
   type AppendValue,
   type AppendValueGroup,
   appendValueGroup,
+  builderTemplate as s,
   DEFAULT_IGNORED_SCHEMA_PROPERTIES,
   getSchemaReference,
   getSourceDisplayName,
@@ -16,7 +17,12 @@ import {
 
 import { cs } from '../../ast/index.ts';
 import { CSharpFileBuilder } from '../../file-builder.ts';
-import { getSourceDocLine, toCSharpPropertyName } from '../../utils.ts';
+import {
+  getSourceDocLine,
+  toCSharpInterpolatedString,
+  toCSharpPropertyName,
+  toCSharpStringLiteral,
+} from '../../utils.ts';
 import { CSharpFileGenerator } from '../file-generator.ts';
 import type { DefaultCSharpModelGeneratorArgs as Args } from './index.ts';
 import type { CSharpModelGeneratorContext, CSharpModelGeneratorOutput } from './models.ts';
@@ -37,6 +43,8 @@ const reservedMemberNames = new Set([
   'EqualityContract',
   'PrintMembers',
   'Deconstruct',
+  // The `IValidatableObject` implementation.
+  'Validate',
 ]);
 
 /**
@@ -48,6 +56,9 @@ function toIdentifier(raw: string, fallback: string): string {
   if (identifier === '') return fallback;
   return /^\p{Nd}/u.test(identifier) ? `_${identifier}` : identifier;
 }
+
+/** The locals the generated `Validate` method declares itself, which the local of a property must not shadow. */
+const validateLocals = new Set(['validationContext', 'nested', 'member', 'at', 'match']);
 
 /** String formats that map to `string` and so can be initialized with a string literal. */
 const stringLiteralFormats = new Set(['password', 'email', 'hostname', 'ipv4', 'ipv6']);
@@ -124,6 +135,9 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
     const baseSchema = this.getBaseSchema(ctx, { schema });
     const properties = this.getRecordProperties(ctx, { schema });
     const names = this.getPropertyNames(ctx, { schema, properties });
+    const validation = ctx.config.addDataAnnotations
+      ? this.getValidation(ctx, { schema, properties, names, isBase, hasBase: baseSchema !== undefined })
+      : null;
 
     const hasOwnAdditionalProperties =
       schema.additionalProperties !== undefined &&
@@ -141,11 +155,14 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
       abstract: isBase,
       sealed: !isBase,
       extends: baseSchema ? this.getType(ctx, { schema: baseSchema, nullable: false }) : null,
+      implements: validation && !baseSchema ? [cs.refs.dataAnnotations.validatableObject()] : [],
       members: [
+        ...(validation?.fields ?? []),
         ...properties.map((property, i) => this.getRecordProperty(ctx, { schema, property, name: names[i] })),
         hasOwnAdditionalProperties
           ? this.getAdditionalPropertiesProperty(ctx, { schema, name: names[properties.length] })
           : null,
+        validation?.method,
       ],
     });
   }
@@ -569,6 +586,232 @@ export class DefaultCSharpModelGenerator extends CSharpFileGenerator<Context, Ou
 
     return attributes;
   }
+
+  // #region Validation
+  /**
+   * The `IValidatableObject.Validate` implementation of a record: the checks its DataAnnotations stand for, written as
+   * plain code so that validating a request body needs no reflection, and the validation of every record it holds,
+   * directly or in a collection or dictionary. Member names are wire names (`pets[0].name`). The method is virtual
+   * in a polymorphic base and overridden, validating the base first, in its subtypes.
+   */
+  protected getValidation(
+    ctx: Context,
+    args: Args.GetValidation,
+  ): { fields: AppendValue<Builder>[]; method: cs.Method<Builder> } {
+    const { schema, properties, names, isBase, hasBase } = args;
+    const fields: AppendValue<Builder>[] = [];
+    const memberNames = new Set(names.map((x) => x.replace(/^@/, '')));
+    const usedLocals = new Set<string>();
+    const blocks = properties.map((property, i) => {
+      const name = names[i];
+      const local = this.getValidationLocal(name, usedLocals);
+      const checks = this.getPropertyChecks(ctx, { schema, property, local, memberNames, fields });
+      if (checks.length === 0) return null;
+      return (b: Builder) => {
+        b.appendLine(s<Builder>`if (${name} is { } ${local})`);
+        b.parenthesize('{}', (b) => checks.forEach((check) => check(b)), { multiline: true });
+        b.appendLine().appendLine();
+      };
+    });
+
+    const method = cs.method<Builder>('Validate', {
+      doc: cs.doc(null),
+      accessModifier: 'public',
+      virtual: isBase && !hasBase,
+      override: hasBase,
+      returnType: cs.refs.system.iEnumerable([cs.refs.dataAnnotations.validationResult()]),
+      parameters: [cs.parameter<Builder>('validationContext', cs.refs.dataAnnotations.validationContext())],
+      body: (b: Builder) => {
+        if (hasBase) {
+          b.appendLine('foreach (var nested in base.Validate(validationContext))');
+          b.parenthesize('{}', (b) => b.appendLine('yield return nested;'), { multiline: true });
+          b.appendLine().appendLine();
+        }
+        blocks.filter(notNullish).forEach((block) => block(b));
+        b.appendLine('yield break;');
+      },
+    });
+    return { fields, method };
+  }
+
+  /** The local a property's value is bound to in `Validate`: its name in camel case, unique and not a keyword. */
+  private getValidationLocal(name: string, used: Set<string>): string {
+    const camel = name.replace(/^@/, '').replace(/^_*(.)/, (x) => x.toLowerCase());
+    let local = /^(i|item|entry)\d+$/.test(camel) || validateLocals.has(camel) ? `${camel}Value` : camel;
+    while (used.has(local)) local = `${local}_`;
+    used.add(local);
+    return toCSharpPropertyName(local);
+  }
+
+  /** The checks of one property, each writing an `if` that yields its error. `local` holds the non-null value. */
+  protected getPropertyChecks(ctx: Context, args: Args.GetPropertyChecks): ((b: Builder) => void)[] {
+    const { property, local, memberNames, fields } = args;
+    const schema = this.unwrapNullable(getSchemaReference(property.schema, DEFAULT_IGNORED_SCHEMA_PROPERTIES));
+    const wireName = property.name;
+    const checks: ((b: Builder) => void)[] = [];
+    const check = (condition: AppendValue<Builder>, message: string) =>
+      checks.push((b) => {
+        b.appendLine(s<Builder>`if (${condition})`);
+        b.parenthesize(
+          '{}',
+          (b) =>
+            b.appendLine(
+              s<Builder>`yield return new ${cs.refs.dataAnnotations.validationResult()}(${toCSharpStringLiteral(message)}, [${toCSharpStringLiteral(wireName)}]);`,
+            ),
+          { multiline: true },
+        );
+        b.appendLine();
+      });
+
+    const type = this.getType(ctx, { schema: property.schema });
+    if (schema.kind === 'string' && type.name === 'string' && !this.shouldGenerateTypeDeclaration(ctx, { schema })) {
+      const { pattern, minLength, maxLength } = schema;
+      if (schema.format === 'email') {
+        check(
+          `${local}.IndexOf('@') is var at && (at <= 0 || at == ${local}.Length - 1 || at != ${local}.LastIndexOf('@')) || ${local}.Contains('\\r') || ${local}.Contains('\\n')`,
+          'Must be an email address.',
+        );
+      }
+      if (pattern) {
+        let field = `${toCasing(local.replace(/^@/, ''), 'pascal')}Pattern`;
+        while (memberNames.has(field)) field = `_${field}`;
+        memberNames.add(field);
+        fields.push(
+          s<Builder>`private static readonly ${cs.refs.system.regex()} ${field} = new ${cs.refs.system.regex()}(${toCSharpStringLiteral(pattern)});`,
+        );
+        // Like `[RegularExpression]`: an empty string passes, any other must match as a whole.
+        check(
+          `${local}.Length > 0 && ${field}.Match(${local}) is var match && !(match.Success && match.Index == 0 && match.Length == ${local}.Length)`,
+          `Must match the pattern '${pattern}'.`,
+        );
+      }
+      this.addBoundsCheck(check, `${local}.Length`, minLength, maxLength, (x) => `${x} characters long`);
+    } else if ((schema.kind === 'number' || schema.kind === 'integer') && !this.isDeclarableEnum(schema)) {
+      this.addBoundsCheck(check, `(double)${local}`, schema.minimum, schema.maximum, String);
+    } else if (schema.kind === 'array') {
+      if (schema.minItems !== undefined)
+        check(`${local}.Count < ${schema.minItems}`, `Must have at least ${schema.minItems} items.`);
+      if (schema.maxItems !== undefined)
+        check(`${local}.Count > ${schema.maxItems}`, `Must have at most ${schema.maxItems} items.`);
+    }
+
+    const nested = this.getNestedValidation(ctx, schema, local, [wireName], 0);
+    if (nested) checks.push(nested);
+    return checks;
+  }
+
+  private addBoundsCheck(
+    check: (condition: string, message: string) => void,
+    value: string,
+    min: number | undefined,
+    max: number | undefined,
+    unit: (bound: number) => string,
+  ): void {
+    if (min !== undefined && max !== undefined) {
+      const range = unit(max).replace(String(max), `${min} and ${max}`);
+      check(`${value} < ${min} || ${value} > ${max}`, `Must be between ${range}.`);
+    } else if (min !== undefined) {
+      check(`${value} < ${min}`, `Must be at least ${unit(min)}.`);
+    } else if (max !== undefined) {
+      check(`${value} > ${max}`, `Must be at most ${unit(max)}.`);
+    }
+  }
+
+  /**
+   * The validation of the records a value holds: the record itself, or the records in a list or dictionary (nested
+   * up to three levels), or `null` if it holds none. `path` is the wire path of the value, as interpolated parts.
+   */
+  private getNestedValidation(
+    ctx: Context,
+    schema: ApiSchema,
+    value: string,
+    path: (string | { expression: string })[],
+    depth: number,
+  ): ((b: Builder) => void) | null {
+    if (depth > 3) return null;
+    const target = this.unwrapNullable(getSchemaReference(schema, DEFAULT_IGNORED_SCHEMA_PROPERTIES));
+
+    if (this.shouldGenerateTypeDeclaration(ctx, { schema: target }) && !this.isDeclarableEnum(target)) {
+      const memberPath = toCSharpInterpolatedString([...path, '.', { expression: 'member' }]);
+      return (b) => {
+        b.appendLine(s<Builder>`foreach (var nested in ${value}.Validate(validationContext))`);
+        b.parenthesize(
+          '{}',
+          (b) =>
+            b.appendLine(
+              s<Builder>`yield return new ${cs.refs.dataAnnotations.validationResult()}(nested.ErrorMessage, [.. ${cs.refs.system.enumerable()}.Select(nested.MemberNames, member => ${memberPath})]);`,
+            ),
+          { multiline: true },
+        );
+        b.appendLine();
+      };
+    }
+
+    const item = `item${depth}`;
+    if (target.kind === 'array' && target.items) {
+      const index = `i${depth}`;
+      const inner = this.getNestedValidation(
+        ctx,
+        target.items,
+        item,
+        [...path, '[', { expression: index }, ']'],
+        depth + 1,
+      );
+      if (!inner) return null;
+      return (b) => {
+        b.appendLine(`for (var ${index} = 0; ${index} < ${value}.Count; ${index}++)`);
+        b.parenthesize(
+          '{}',
+          (b) => {
+            b.appendLine(`if (${value}[${index}] is { } ${item})`);
+            b.parenthesize('{}', inner, { multiline: true });
+            b.appendLine();
+          },
+          { multiline: true },
+        );
+        b.appendLine();
+      };
+    }
+
+    if (target.kind === 'object' && typeof target.additionalProperties === 'object') {
+      const entry = `entry${depth}`;
+      const inner = this.getNestedValidation(
+        ctx,
+        target.additionalProperties,
+        item,
+        [...path, '[', { expression: `${entry}.Key` }, ']'],
+        depth + 1,
+      );
+      if (!inner) return null;
+      return (b) => {
+        b.appendLine(`foreach (var ${entry} in ${value})`);
+        b.parenthesize(
+          '{}',
+          (b) => {
+            b.appendLine(`if (${entry}.Value is { } ${item})`);
+            b.parenthesize('{}', inner, { multiline: true });
+            b.appendLine();
+          },
+          { multiline: true },
+        );
+        b.appendLine();
+      };
+    }
+
+    return null;
+  }
+
+  /** The type of a `oneOf` of a type and null, which is that type, nullable (see `getType`). */
+  private unwrapNullable(schema: ApiSchema): ApiSchema {
+    if (schema.kind === 'oneOf' && schema.oneOf.length === 2 && schema.oneOf.some((x) => x.kind === 'null')) {
+      return getSchemaReference(
+        schema.oneOf.find((x) => x.kind !== 'null')!,
+        DEFAULT_IGNORED_SCHEMA_PROPERTIES,
+      );
+    }
+    return schema;
+  }
+  // #endregion
 
   /** A `double` bound is always written with a fraction, so the `Range(double, double)` overload is chosen. */
   private formatRangeBound(value: number, isInt: boolean): string {

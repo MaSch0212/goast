@@ -2,7 +2,9 @@
 #nullable enable
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -227,7 +229,7 @@ public static class ApiRequestSupport
                 fields[pair.Key] = pair.Value;
             }
 
-            return BuildObject(target, fields);
+            return Validated(BuildObject(target, fields));
         }
 
         var isJson = string.IsNullOrEmpty(mediaType)
@@ -258,12 +260,73 @@ public static class ApiRequestSupport
         try
         {
             var body = await JsonSerializer.DeserializeAsync(request.Body, type, ApiJsonSupport.Options, cancellationToken);
-            return body is null && required ? throw new ApiRequestException("A request body is required.") : body;
+            return body is null && required ? throw new ApiRequestException("A request body is required.") : Validated(body);
         }
         catch (JsonException e)
         {
             throw new ApiRequestException($"The request body is not valid: {e.Message}", 400, e);
         }
+    }
+    /// <summary>
+    /// Validates <paramref name="value"/> through its <see cref="IValidatableObject"/> implementation, in which the
+    /// generated models check their constraints without reflection, or every item of a collection or dictionary,
+    /// and throws an <see cref="ApiRequestException"/> (400) that lists every violation.
+    /// </summary>
+    public static void Validate(object? value)
+    {
+        var errors = new List<string>();
+        switch (value)
+        {
+            case IValidatableObject validatable:
+                AddErrors(validatable, "", errors);
+                break;
+            case IDictionary dictionary:
+                foreach (DictionaryEntry entry in dictionary)
+                {
+                    if (entry.Value is IValidatableObject item)
+                    {
+                        AddErrors(item, $"[{entry.Key}].", errors);
+                    }
+                }
+
+                break;
+            case IEnumerable items and not string and not byte[]:
+                var index = 0;
+                foreach (var item in items)
+                {
+                    if (item is IValidatableObject validatableItem)
+                    {
+                        AddErrors(validatableItem, $"[{index}].", errors);
+                    }
+
+                    index++;
+                }
+
+                break;
+        }
+
+        if (errors.Count > 0)
+        {
+            throw new ApiRequestException($"The request body is not valid: {string.Join(" ", errors)}");
+        }
+    }
+    private static void AddErrors(IValidatableObject value, string prefix, List<string> errors)
+    {
+        foreach (var result in value.Validate(new ValidationContext(value)))
+        {
+            var members = new List<string>();
+            foreach (var member in result.MemberNames)
+            {
+                members.Add(prefix + member);
+            }
+
+            errors.Add(members.Count == 0 ? $"{result.ErrorMessage}" : $"{string.Join(", ", members)}: {result.ErrorMessage}");
+        }
+    }
+    private static object? Validated(object? value)
+    {
+        Validate(value);
+        return value;
     }
     private static object? BuildObject(Type type, IReadOnlyDictionary<string, StringValues> values)
     {

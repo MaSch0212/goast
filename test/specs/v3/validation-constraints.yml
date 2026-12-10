@@ -1,0 +1,83 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Validation Constraints
+
+paths:
+  /x:
+    x-ignore: true
+    get:
+      responses:
+        200:
+          description: ''
+
+components:
+  schemas:
+    Constrained:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 10
+        nickname:
+          type: string
+          minLength: 2
+        motto:
+          type: string
+          maxLength: 20
+        mail:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: '^[A-Z]{2}"\d+\\$'
+        count:
+          type: integer
+          minimum: 0
+          maximum: 100
+        big:
+          type: integer
+          format: int64
+          minimum: -1
+        ratio:
+          type: number
+          maximum: 2
+        tags:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+        child:
+          $ref: '#/components/schemas/Child'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Child'
+        grid:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Child'
+        byKey:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Child'
+        'odd {name}':
+          $ref: '#/components/schemas/Child'
+        optionalChild:
+          oneOf:
+            - $ref: '#/components/schemas/Child'
+            - type: 'null'
+    Child:
+      type: object
+      required:
+        - label
+      properties:
+        label:
+          type: string
+          minLength: 2

@@ -2,12 +2,14 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record ObjectWithPropertiesAllOfAndAnyOf
+public sealed record ObjectWithPropertiesAllOfAndAnyOf : IValidatableObject
 {
     [JsonPropertyName("a")]
     public required string A { get; set; }
@@ -98,4 +100,49 @@ public sealed record ObjectWithPropertiesAllOfAndAnyOf
 
     [JsonPropertyName("dd")]
     public required Schema60 Dd { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (F is { } f)
+        {
+            foreach (var nested in f.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"f.{member}")]);
+            }
+        }
+
+        if (L is { } l)
+        {
+            foreach (var nested in l.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"l.{member}")]);
+            }
+        }
+
+        if (R is { } r)
+        {
+            foreach (var nested in r.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"r.{member}")]);
+            }
+        }
+
+        if (X is { } x)
+        {
+            foreach (var nested in x.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"x.{member}")]);
+            }
+        }
+
+        if (Dd is { } dd)
+        {
+            foreach (var nested in dd.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"dd.{member}")]);
+            }
+        }
+
+        yield break;
+    }
 }

@@ -3,11 +3,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace OpenApi.Generated.Models;
 
-public sealed record Pet
+public sealed record Pet : IValidatableObject
 {
     [JsonPropertyName("id")]
     public required string Id { get; init; }
@@ -50,4 +52,39 @@ public sealed record Pet
     [JsonPropertyName("toys")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<Toy>? Toys { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Owner is { } owner)
+        {
+            foreach (var nested in owner.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"owner.{member}")]);
+            }
+        }
+
+        if (Friend is { } friend)
+        {
+            foreach (var nested in friend.Validate(validationContext))
+            {
+                yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"friend.{member}")]);
+            }
+        }
+
+        if (Toys is { } toys)
+        {
+            for (var i0 = 0; i0 < toys.Count; i0++)
+            {
+                if (toys[i0] is { } item0)
+                {
+                    foreach (var nested in item0.Validate(validationContext))
+                    {
+                        yield return new ValidationResult(nested.ErrorMessage, [.. Enumerable.Select(nested.MemberNames, member => $"toys[{i0}].{member}")]);
+                    }
+                }
+            }
+        }
+
+        yield break;
+    }
 }

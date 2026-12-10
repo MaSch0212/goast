@@ -1,0 +1,252 @@
+{
+  typescript: {
+    indexFiles: {
+      models: '<output>/models.ts',
+      responseModels: '<output>/responses.ts',
+      services: '<output>/services.ts'
+    },
+    models: {
+      'schema-1': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained',
+        additionalExports: [],
+        component: 'Constrained',
+        filePath: '<output>/models/constrained.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/constrained.ts',
+            name: 'Constrained',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-10': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/tags',
+        component: '(string)[]',
+        imports: []
+      },
+      'schema-11': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/tags/items',
+        component: 'string',
+        imports: []
+      },
+      'schema-12': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-13': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-14': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child/properties/label',
+        component: 'string',
+        imports: []
+      },
+      'schema-15': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/children',
+        component: '(Child)[]',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-16': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-17': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/grid',
+        component: '((Child)[])[]',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-18': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/grid/items',
+        component: '(Child)[]',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-19': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-2': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/name',
+        component: 'string',
+        imports: []
+      },
+      'schema-20': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/byKey',
+        component: '{\n  [key: string]: Child;\n}',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-21': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-22': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-23': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/optionalChild',
+        component: '(Child) | (null)',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ]
+      },
+      'schema-24': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Child',
+        additionalExports: [],
+        component: 'Child',
+        filePath: '<output>/models/child.ts',
+        imports: [
+          {
+            kind: 'file',
+            modulePath: '<output>/models/child.ts',
+            name: 'Child',
+            type: 'type-import'
+          }
+        ],
+        kind: 'type'
+      },
+      'schema-25': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/optionalChild/oneOf/1',
+        component: 'null',
+        imports: []
+      },
+      'schema-3': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/nickname',
+        component: 'string',
+        imports: []
+      },
+      'schema-4': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/motto',
+        component: 'string',
+        imports: []
+      },
+      'schema-5': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/mail',
+        component: 'string',
+        imports: []
+      },
+      'schema-6': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/code',
+        component: 'string',
+        imports: []
+      },
+      'schema-7': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/count',
+        component: 'number',
+        imports: []
+      },
+      'schema-8': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/big',
+        component: 'number',
+        imports: []
+      },
+      'schema-9': {
+        __source__: '<root>/test/specs/v3/validation-constraints.yml#/components/schemas/Constrained/properties/ratio',
+        component: 'number',
+        imports: []
+      }
+    },
+    services: {}
+  }
+}
