@@ -34,7 +34,7 @@ public abstract class ReportsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await GetReportAsync(idValue, cancellationToken);
@@ -69,7 +69,7 @@ public abstract class ReportsControllerBase : ControllerBase
         }
         catch (ApiRequestException requestException)
         {
-            return StatusCode(requestException.StatusCode, requestException.Message);
+            return ApiActionResult.ForRequestError(requestException);
         }
 
         var result = await RecordProblemAsync(body, cancellationToken);

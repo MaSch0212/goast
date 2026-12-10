@@ -22,6 +22,8 @@ import {
   buildStrictResult,
   getBasePath,
   getEndpointDocDescription,
+  getAuthorizeProperties,
+  getEndpointAuthorization,
   getEndpointParameters,
   getEndpointPath,
   getHandlerMethod,
@@ -309,7 +311,20 @@ export class DefaultCSharpControllerGenerator
       this.getRouteAttribute(ctx, { endpoint: info.endpoint }),
       this.getConsumesAttribute(ctx, { endpoint: info.endpoint }),
       ...this.getProducesAttributes(ctx, { result: info.result }),
+      ...this.getAuthorizationAttributes(ctx, { endpoint: info.endpoint }),
     ].filter(notNullish);
+  }
+
+  /** `[AllowAnonymous]`, or an `[Authorize]` per authorization data, as the config maps the security of the endpoint. */
+  protected getAuthorizationAttributes(ctx: Context, args: Args.GetAuthorizationAttributes): cs.Attribute<Builder>[] {
+    const authorization = getEndpointAuthorization(ctx, args.endpoint);
+    if (!authorization) return [];
+    if (authorization.kind === 'anonymous') return [cs.attribute(cs.refs.aspNetCore.authorization.allowAnonymous())];
+    return authorization.data.map((data) =>
+      cs.attribute(cs.refs.aspNetCore.authorization.authorize(), [], {
+        properties: Object.fromEntries(getAuthorizeProperties(data).map(([name, value]) => [name, cs.string(value)])),
+      }),
+    );
   }
 
   protected getRouteAttribute(ctx: Context, args: Args.GetRouteAttribute): cs.Attribute<Builder> {

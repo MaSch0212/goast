@@ -69,6 +69,13 @@ function createGeneratorContext(
   } as unknown as CSharpFastEndpointGeneratorContext;
 }
 
+/** Sets the security of an endpoint the way the parser does: on the operation, and on the document as a default. */
+function withSecurity(endpoint: ApiEndpoint, security: Record<string, string[]>[]): ApiEndpoint {
+  const src = endpoint.$src as unknown as Record<string, unknown>;
+  src.component = { security };
+  return endpoint;
+}
+
 class TestGenerator extends DefaultCSharpFastEndpointGenerator {
   public endpoint(ctx: CSharpFastEndpointGeneratorContext, endpoint: ApiEndpoint) {
     return render(this.getEndpoint(ctx, { info: this.info(ctx, endpoint) }));
@@ -177,6 +184,27 @@ describe('DefaultCSharpFastEndpointGenerator', () => {
         'Http.TRACE',
       ]);
       expect(verbs('purge')).toBe('"PURGE"');
+    });
+  });
+
+  describe('authorization', () => {
+    it('allows anonymous access to a public endpoint and configures the policies, roles and schemes of the others', () => {
+      const open = createEndpoint('open', { path: '/open' });
+      const secured = createEndpoint('secured', { path: '/secured' });
+      const ctx = createGeneratorContext(createService('Pets', [open, secured]), 'unused', {
+        authorization: (scheme: string, scopes: string[]) => [
+          ...scopes.map((policy) => ({ policy })),
+          { roles: ['Admin'], authenticationSchemes: [scheme] },
+        ],
+      });
+      withSecurity(open, []);
+      withSecurity(secured, [{ bearer: ['UserOnly', 'Verified'] }]);
+      const generator = new TestGenerator();
+
+      expect(generator.configure(ctx, open)).toContain('    AllowAnonymous();\n    ConfigureEndpoint();');
+      expect(generator.configure(ctx, secured)).toContain(
+        '    Policies("UserOnly", "Verified");\n    Roles("Admin");\n    AuthSchemes("bearer");\n    ConfigureEndpoint();',
+      );
     });
   });
 

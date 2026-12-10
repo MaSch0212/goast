@@ -32,13 +32,48 @@ export type CSharpServerGeneratorConfig = CSharpGeneratorConfig & {
    * Modifies the path of an endpoint before it is turned into a route.
    */
   pathModifier?: RegExp | ((path: string, endpoint: ApiEndpoint) => string);
+
+  /**
+   * Whether to turn the `security` of an endpoint (its own, or else the document's) into authorization metadata:
+   * `[AllowAnonymous]`/`[Authorize]` on actions, `AllowAnonymous()`/`RequireAuthorization()` on minimal API routes and
+   * `AllowAnonymous()`/`Policies()`/`Roles()`/`AuthSchemes()` in FastEndpoints.
+   *
+   * - `false`: no authorization metadata; authorization is configured by hand.
+   * - `true`: an endpoint whose security is empty, or contains an empty requirement, allows anonymous access. Every
+   *   scope (for non-OAuth schemes: role) of a requirement becomes a policy of the same name, and a scheme without
+   *   scopes requires an authenticated user. The policies must be registered with the authorization services.
+   * - a function: maps one scheme of a requirement and its scopes to the authorization data it stands for.
+   *
+   * Every data of a requirement must be satisfied. Alternative requirements cannot be expressed through attributes,
+   * so an endpoint with more than one only requires an authenticated user.
+   * @default false
+   */
+  authorization: boolean | CSharpAuthorizationMapping;
 };
+
+/** The authorization one scheme of a security requirement stands for, like an `[Authorize]` attribute. */
+export type CSharpAuthorizeData = {
+  /** The name of the policy that must be satisfied. */
+  policy?: string;
+  /** The roles of which the user must have one. */
+  roles?: string[];
+  /** The authentication schemes the user is authenticated with. */
+  authenticationSchemes?: string[];
+};
+
+/** Maps one scheme of a security requirement and its scopes (or roles) to the authorization data it stands for. */
+export type CSharpAuthorizationMapping = (
+  scheme: string,
+  scopes: string[],
+  endpoint: ApiEndpoint,
+) => CSharpAuthorizeData | CSharpAuthorizeData[];
 
 export const defaultCSharpServerGeneratorConfig: DefaultGenerationProviderConfig<CSharpServerGeneratorConfig> = {
   ...defaultCSharpGeneratorConfig,
 
   namespaceSuffix: '.Server',
   mode: 'strict',
+  authorization: false,
 };
 
 /** The input every server generator needs: the output of the models generator. */

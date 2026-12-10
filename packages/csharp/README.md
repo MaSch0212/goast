@@ -166,13 +166,14 @@ public static partial class ApiJsonSupport
 Generates one abstract `<Service>ControllerBase` per service, with an ASP.NET Core action for every operation. Output:
 `<rootNamespace>.Controllers` in the `Controllers` directory.
 
-| Option            | Default              | Description                                                                                                                                        |
-| ----------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `namespaceSuffix` | `'.Controllers'`     | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                                                             |
-| `controllersDir`  | `'Controllers'`      | The directory (relative to `outputDir`) the controller files are written to.                                                                       |
-| `mode`            | `'strict'`           | How responses are treated. In `strict` mode a handler returns the generated result type of its endpoint and can only produce documented responses. |
-| `basePath`        | first server of spec | The base path every route of a service is placed under. A string replaces it, a `RegExp` extracts the first match, a function computes it.         |
-| `pathModifier`    | none                 | A `RegExp` or a function `(path, endpoint) => string` that modifies the path of an endpoint before it becomes a route.                             |
+| Option            | Default              | Description                                                                                                                                                                                        |
+| ----------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `namespaceSuffix` | `'.Controllers'`     | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                                                                                                             |
+| `controllersDir`  | `'Controllers'`      | The directory (relative to `outputDir`) the controller files are written to.                                                                                                                       |
+| `mode`            | `'strict'`           | How responses are treated. In `strict` mode a handler returns the generated result type of its endpoint and can only produce documented responses.                                                 |
+| `basePath`        | first server of spec | The base path every route of a service is placed under. A string replaces it, a `RegExp` extracts the first match, a function computes it.                                                         |
+| `pathModifier`    | none                 | A `RegExp` or a function `(path, endpoint) => string` that modifies the path of an endpoint before it becomes a route.                                                                             |
+| `authorization`   | `false`              | Whether to turn the `security` of an operation into authorization metadata: `true`, or a function that maps a scheme and its scopes. See [Authorization](#authorization-of-the-server-generators). |
 
 Example: the result type and an implementation of the handler.
 
@@ -200,6 +201,28 @@ public sealed class PetsController : PetsControllerBase
 }
 ```
 
+### Authorization of the server generators
+
+With the `authorization` option of the controllers, minimal APIs and FastEndpoints generators, the `security` of an
+operation (its own, or else the document's) becomes authorization metadata: `[AllowAnonymous]`/`[Authorize]` on
+actions, `AllowAnonymous()`/`RequireAuthorization()` on minimal API routes and
+`AllowAnonymous()`/`Policies()`/`Roles()`/`AuthSchemes()` in FastEndpoints.
+
+- Empty security, or an empty requirement, allows anonymous access.
+- With `true`, every scope of a requirement becomes a policy of the same name, and a scheme without scopes requires an
+  authenticated user. The policies must be registered with the authorization services.
+- A function `(scheme, scopes, endpoint) => data` maps a scheme and its scopes to policies, roles and authentication
+  schemes instead.
+- Alternative requirements cannot be expressed through attributes, so an operation with more than one only requires an
+  authenticated user.
+
+```typescript
+.useType(CSharpControllersGenerator, {
+  authorization: (scheme, scopes) =>
+    scheme === 'oauth2' ? scopes.map((scope) => ({ policy: `scope:${scope}` })) : { authenticationSchemes: [scheme] },
+})
+```
+
 ### CSharpMinimalApisGenerator
 
 Generates an abstract `<Service>Api` class that declares the handler methods, a static `Map<Service>Api` extension
@@ -208,13 +231,14 @@ method that registers the routes, and the result types. Every route returns a ge
 `.Produces` and `.Accepts`. Output: `<rootNamespace>.MinimalApis` in the `MinimalApis`
 directory.
 
-| Option            | Default              | Description                                                                                                     |
-| ----------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `namespaceSuffix` | `'.MinimalApis'`     | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                          |
-| `minimalApisDir`  | `'MinimalApis'`      | The directory (relative to `outputDir`) the minimal API files are written to.                                   |
-| `mode`            | `'strict'`           | How responses are treated. Only `strict` exists today.                                                          |
-| `basePath`        | first server of spec | The base path every route of a service is placed under. Same semantics as for `CSharpControllersGenerator`.     |
-| `pathModifier`    | none                 | Modifies the path of an endpoint before it becomes a route. Same semantics as for `CSharpControllersGenerator`. |
+| Option            | Default              | Description                                                                                                                                                                                        |
+| ----------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `namespaceSuffix` | `'.MinimalApis'`     | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                                                                                                             |
+| `minimalApisDir`  | `'MinimalApis'`      | The directory (relative to `outputDir`) the minimal API files are written to.                                                                                                                      |
+| `mode`            | `'strict'`           | How responses are treated. Only `strict` exists today.                                                                                                                                             |
+| `basePath`        | first server of spec | The base path every route of a service is placed under. Same semantics as for `CSharpControllersGenerator`.                                                                                        |
+| `pathModifier`    | none                 | Modifies the path of an endpoint before it becomes a route. Same semantics as for `CSharpControllersGenerator`.                                                                                    |
+| `authorization`   | `false`              | Whether to turn the `security` of an operation into authorization metadata: `true`, or a function that maps a scheme and its scopes. See [Authorization](#authorization-of-the-server-generators). |
 
 ### CSharpFastEndpointsGenerator
 
@@ -225,13 +249,14 @@ wire behaviour matches the other server generators. You implement the abstract `
 `ExecuteAsync`, which FastEndpoints already uses). Requires FastEndpoints 8.3.0. Output: `<rootNamespace>.FastEndpoints`
 in the `FastEndpoints` directory.
 
-| Option             | Default              | Description                                                                                                     |
-| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `namespaceSuffix`  | `'.FastEndpoints'`   | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                          |
-| `fastEndpointsDir` | `'FastEndpoints'`    | The directory (relative to `outputDir`) the endpoint files are written to.                                      |
-| `mode`             | `'strict'`           | How responses are treated. Only `strict` exists today.                                                          |
-| `basePath`         | first server of spec | The base path every route of a service is placed under. Same semantics as for `CSharpControllersGenerator`.     |
-| `pathModifier`     | none                 | Modifies the path of an endpoint before it becomes a route. Same semantics as for `CSharpControllersGenerator`. |
+| Option             | Default              | Description                                                                                                                                                                                        |
+| ------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `namespaceSuffix`  | `'.FastEndpoints'`   | The suffix appended to `rootNamespace`. Accepts a function of the service (or `null`).                                                                                                             |
+| `fastEndpointsDir` | `'FastEndpoints'`    | The directory (relative to `outputDir`) the endpoint files are written to.                                                                                                                         |
+| `mode`             | `'strict'`           | How responses are treated. Only `strict` exists today.                                                                                                                                             |
+| `basePath`         | first server of spec | The base path every route of a service is placed under. Same semantics as for `CSharpControllersGenerator`.                                                                                        |
+| `pathModifier`     | none                 | Modifies the path of an endpoint before it becomes a route. Same semantics as for `CSharpControllersGenerator`.                                                                                    |
+| `authorization`    | `false`              | Whether to turn the `security` of an operation into authorization metadata: `true`, or a function that maps a scheme and its scopes. See [Authorization](#authorization-of-the-server-generators). |
 
 ### Request error responses of the server generators
 
