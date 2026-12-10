@@ -1,6 +1,6 @@
 {
   "name": "@goast/csharp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Provides gOAst generators for generating C# code from OpenAPI specifications.",
   "bugs": {
     "url": "https://github.com/MaSch0212/goast/issues"
