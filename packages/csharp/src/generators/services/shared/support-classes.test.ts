@@ -4,6 +4,7 @@ import { render } from './endpoint.test-utils.ts';
 import { buildResponseWrapperClass } from './conversion.ts';
 import {
   buildApiJsonSupportClass,
+  buildApiRequestExceptionClass,
   buildApiRequestSupportClass,
   buildApiResponseSupportClass,
 } from './support-classes.ts';
@@ -36,6 +37,24 @@ describe('buildApiRequestSupportClass', () => {
   });
 });
 
+describe('buildApiRequestExceptionClass', () => {
+  const exception = buildApiRequestExceptionClass();
+  const code = render(exception.declaration);
+
+  it('exposes the violations of a body that is not valid, and an empty list for any other request error', () => {
+    expect(code).toContain('IReadOnlyList<ValidationResult>? validationErrors = null)');
+    expect(code).toContain('ValidationErrors = validationErrors ?? Array.Empty<ValidationResult>();');
+    expect(code).toContain('public IReadOnlyList<ValidationResult> ValidationErrors { get; }');
+    expect(exception.usings).toEqual(['System', 'System.Collections.Generic', 'System.ComponentModel.DataAnnotations']);
+  });
+
+  it('keeps the message, status code and inner exception of its existing constructor', () => {
+    expect(code).toContain('int statusCode = 400,');
+    expect(code).toContain('Exception? innerException = null,');
+    expect(code).toContain(': base(message, innerException)');
+  });
+});
+
 describe('buildApiRequestSupportClass validation', () => {
   const code = render(buildApiRequestSupportClass().declaration);
 
@@ -55,9 +74,21 @@ describe('buildApiRequestSupportClass validation', () => {
   it('rejects a null item of a collection or dictionary body unless its items are nullable', () => {
     expect(code).toContain('CancellationToken cancellationToken, bool itemsNullable = true)');
     expect(code).toContain('else if (entry.Value is null && !itemsNullable)');
-    expect(code).toContain('errors.Add($"[{entry.Key}]: Must not be null.");');
+    expect(code).toContain('errors.Add(new ValidationResult("Must not be null.", new[] { $"[{entry.Key}]" }));');
     expect(code).toContain('else if (item is null && !itemsNullable)');
-    expect(code).toContain('errors.Add($"[{index}]: Must not be null.");');
+    expect(code).toContain('errors.Add(new ValidationResult("Must not be null.", new[] { $"[{index}]" }));');
+  });
+
+  it('throws every violation with its wire paths, and keeps them joined in the message', () => {
+    expect(code).toContain('var errors = new List<ValidationResult>();');
+    expect(code).toContain('members.Add(prefix + member);');
+    expect(code).toContain('errors.Add(new ValidationResult(result.ErrorMessage, members));');
+    expect(code).toContain(
+      'messages.Add(members.Count == 0 ? $"{error.ErrorMessage}" : $"{string.Join(", ", members)}: {error.ErrorMessage}");',
+    );
+    expect(code).toContain(
+      'throw new ApiRequestException($"The request body is not valid: {string.Join(" ", messages)}", 400, null, errors);',
+    );
   });
 
   it('validates a JSON body and a form body after reading it', () => {

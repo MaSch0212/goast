@@ -279,6 +279,26 @@ public static partial class ApiRequestSupport
 }
 ```
 
+A body that is not valid fails with every violation of the `Validate` method the models generator emits. Besides
+listing them in its message, the exception carries them as `ValidationErrors`, a list of `ValidationResult`s whose
+`MemberNames` are the wire paths of the invalid fields (`owner.name`, `toys[0].name`, `[0]` and `[key]` for a top-level
+collection or dictionary body). For any other request error the list is empty. This turns the violations into the
+`errors` of a validation problem, keyed by their wire paths:
+
+```csharp
+static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body)
+{
+    var errors = exception.ValidationErrors
+        .SelectMany(error => error.MemberNames, (error, member) => (member, message: error.ErrorMessage ?? ""))
+        .GroupBy(error => error.member, error => error.message)
+        .ToDictionary(group => group.Key, group => group.ToArray());
+    body = new HttpValidationProblemDetails(errors) { Status = exception.StatusCode, Detail = exception.Message };
+}
+```
+
+An `errors` array of `{ fieldName, errorMessage }` objects works the same way, assigned to the `Extensions` of a
+`ProblemDetails`.
+
 ### CSharpHttpClientsGenerator
 
 Generates a typed client per service: an `I<Service>Client` interface, a `<Service>Client` class over `HttpClient`, one

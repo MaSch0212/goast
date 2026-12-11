@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -167,13 +168,34 @@ public static class CaseData
 /// <summary>
 /// The body each framework's <c>ApiRequestSupport.CreateErrorBody</c> answers a request that cannot be bound with: an
 /// RFC 9457 problem with an extension (<c>traceId</c>) and validation errors, so the test can see that both are written
-/// at the top level, that the unset members are left out and that it is sent as <c>application/problem+json</c>.
+/// at the top level, that the unset members are left out and that it is sent as <c>application/problem+json</c>. The
+/// errors are the violations of a body that is not valid, keyed by their wire paths, or the message under <c>body</c>
+/// for any other request error.
 /// </summary>
 public static class GoastProblem
 {
-    public static HttpValidationProblemDetails Create(HttpContext context, string message, int statusCode)
+    public static HttpValidationProblemDetails Create(
+        HttpContext context,
+        string message,
+        int statusCode,
+        IReadOnlyList<ValidationResult> validationErrors)
     {
-        return new HttpValidationProblemDetails(new Dictionary<string, string[]> { ["body"] = new[] { message } })
+        var errors = new Dictionary<string, string[]>();
+        foreach (var error in validationErrors)
+        {
+            foreach (var member in error.MemberNames.DefaultIfEmpty("body"))
+            {
+                var text = error.ErrorMessage ?? "";
+                errors[member] = errors.TryGetValue(member, out var texts) ? [.. texts, text] : [text];
+            }
+        }
+
+        if (errors.Count == 0)
+        {
+            errors["body"] = new[] { message };
+        }
+
+        return new HttpValidationProblemDetails(errors)
         {
             Status = statusCode,
             Detail = message,

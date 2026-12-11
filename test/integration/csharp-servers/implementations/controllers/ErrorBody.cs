@@ -10,6 +10,6 @@ public static partial class ApiRequestSupport
 {
     static partial void CreateErrorBody(HttpContext context, ApiRequestException exception, ref object? body)
     {
-        body = GoastProblem.Create(context, exception.Message, exception.StatusCode);
+        body = GoastProblem.Create(context, exception.Message, exception.StatusCode, exception.ValidationErrors);
     }
 }

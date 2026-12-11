@@ -289,12 +289,13 @@ public static partial class ApiRequestSupport
     /// <summary>
     /// Validates <paramref name="value"/> through its <see cref="IValidatableObject"/> implementation, in which the
     /// generated models check their constraints without reflection, or every item of a collection or dictionary,
-    /// and throws an <see cref="ApiRequestException"/> (400) that lists every violation. A null item is one unless
+    /// and throws an <see cref="ApiRequestException"/> (400) that lists every violation, named by the wire paths of its
+    /// members, in its message and its <c>ValidationErrors</c>. A null item is one unless
     /// <paramref name="itemsNullable"/>.
     /// </summary>
     public static void Validate(object? value, bool itemsNullable = true)
     {
-        var errors = new List<string>();
+        var errors = new List<ValidationResult>();
         switch (value)
         {
             case IValidatableObject validatable:
@@ -309,7 +310,7 @@ public static partial class ApiRequestSupport
                     }
                     else if (entry.Value is null && !itemsNullable)
                     {
-                        errors.Add($"[{entry.Key}]: Must not be null.");
+                        errors.Add(new ValidationResult("Must not be null.", new[] { $"[{entry.Key}]" }));
                     }
                 }
 
@@ -324,7 +325,7 @@ public static partial class ApiRequestSupport
                     }
                     else if (item is null && !itemsNullable)
                     {
-                        errors.Add($"[{index}]: Must not be null.");
+                        errors.Add(new ValidationResult("Must not be null.", new[] { $"[{index}]" }));
                     }
 
                     index++;
@@ -335,10 +336,17 @@ public static partial class ApiRequestSupport
 
         if (errors.Count > 0)
         {
-            throw new ApiRequestException($"The request body is not valid: {string.Join(" ", errors)}");
+            var messages = new List<string>();
+            foreach (var error in errors)
+            {
+                var members = new List<string>(error.MemberNames);
+                messages.Add(members.Count == 0 ? $"{error.ErrorMessage}" : $"{string.Join(", ", members)}: {error.ErrorMessage}");
+            }
+
+            throw new ApiRequestException($"The request body is not valid: {string.Join(" ", messages)}", 400, null, errors);
         }
     }
-    private static void AddErrors(IValidatableObject value, string prefix, List<string> errors)
+    private static void AddErrors(IValidatableObject value, string prefix, List<ValidationResult> errors)
     {
         foreach (var result in value.Validate(new ValidationContext(value)))
         {
@@ -348,7 +356,7 @@ public static partial class ApiRequestSupport
                 members.Add(prefix + member);
             }
 
-            errors.Add(members.Count == 0 ? $"{result.ErrorMessage}" : $"{string.Join(", ", members)}: {result.ErrorMessage}");
+            errors.Add(new ValidationResult(result.ErrorMessage, members));
         }
     }
     private static object? Validated(object? value, bool itemsNullable = true)
