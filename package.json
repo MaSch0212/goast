@@ -69,10 +69,10 @@
     "@goast/test-harness": "workspace:*",
     "@goast/typescript": "workspace:*",
     "@types/fs-extra": "^11.0.4",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "fs-extra": "^11.3.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "yaml": "^2.5.1"
