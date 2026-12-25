@@ -71,9 +71,9 @@
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^26.6.12",
     "fs-extra": "^11.3.3",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "typescript": "^7.0.2",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.5.1"
   },
